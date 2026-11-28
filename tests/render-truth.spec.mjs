@@ -215,3 +215,36 @@ for (const { path: pagePath, lang } of PAGES) {
     for (let i = 1; i < spans.length; i += 1) expect(spans[i].to, periods[i]).toBeLessThan(spans[i - 1].from);
   });
 }
+
+// Impact cards lead with their figures. A figure shown big must be one the card's own sentence states, so the headline
+// can never claim more than the text; every card says where and since when.
+for (const { path: pagePath } of PAGES) {
+  test(`impact cards lead with figures their text states, with the scope, on ${pagePath}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // final values at once
+    await page.goto(pagePath);
+    const cards = await page.locator('#achievements-grid > li').evaluateAll((items) => items.map((li) => ({
+      values: [...li.querySelectorAll('.impact-value')].map((v) => v.textContent.trim()),
+      labels: [...li.querySelectorAll('.impact-label')].map((v) => v.textContent.trim()),
+      text: li.querySelector('p:not(.impact-label):not(.impact-scope)')?.textContent || '',
+      scope: li.querySelector('.impact-scope')?.textContent || ''
+    })));
+    expect(cards.length).toBe(4);
+    for (const card of cards) {
+      expect(card.values.length, JSON.stringify(card)).toBeGreaterThan(0);
+      expect(card.labels.length).toBe(card.values.length);
+      for (const value of card.values) expect(card.text.replace(/\s/g, ''), value).toContain(value.replace(/\s/g, ''));
+      expect(card.scope).toContain('Human Technopole');
+      expect(card.scope).toContain('2023');
+    }
+  });
+}
+
+test('impact figures count up when scrolled into view and settle on the exact figure', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cormite-consent-v1', 'denied'));
+  await page.goto('/');
+  const first = page.locator('#achievements-grid .impact-value').first();
+  const final = await page.evaluate(() => document.querySelector('#achievements-grid .impact-value').getAttribute('data-count'));
+  expect(final).toBeTruthy();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toHaveText(final, { timeout: 5000 });
+});

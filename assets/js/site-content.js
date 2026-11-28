@@ -166,6 +166,7 @@ const I18N = Object.freeze({
         scrollToAboutLabel: 'Scroll to About section',
         languageSwitcherLabel: 'Language switcher',
         currentBadgeLabel: 'Current Role',
+        impactScope: 'Human Technopole · since 2023',
         aboutPhotoAlt: 'Portrait of Carlos Fernández San Millán',
         contactDraft: Object.freeze({ subject: 'Website contact from {name}', visitor: 'visitor', name: 'Name', email: 'Email', message: 'Message' }),
         socialLinkLabels: Object.freeze({
@@ -176,10 +177,10 @@ const I18N = Object.freeze({
       })
     }),
     achievements: Object.freeze([
-      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Strategy-to-Execution Transformation', descriptionHtml: 'Converted strategy into execution at Human Technopole, delivering <span class="text-accent font-bold">30%</span> efficiency improvement and <span class="text-accent font-bold">45%</span> manual-process reduction through targeted digital modernization and automation.', delay: 0 }),
-      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Cybersecurity & Control Maturity', descriptionHtml: 'Embedded GDPR-aligned security governance and operational controls across core services, contributing to a <span class="text-accent font-bold">60%</span> reduction in security incidents.', delay: 100 }),
-      Object.freeze({ iconClass: 'fas fa-server', title: 'Scalable Operating Reliability', descriptionHtml: 'Stabilized and scaled infrastructure supporting <span class="text-accent font-bold">20PB+</span> scientific workloads while maintaining <span class="text-accent font-bold">99.99%</span> service availability in production environments.', delay: 200 }),
-      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Governance, Capital Efficiency & Vendor Performance', descriptionHtml: 'Restructured supplier governance and contract strategy: contract analysis and process optimisation produced <span class="text-accent font-bold">40-60%</span> optimisation in targeted agreements and improved service accountability.', delay: 300 })
+      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Strategy-to-Execution Transformation', descriptionHtml: 'Converted strategy into execution at Human Technopole, delivering <span class="text-accent font-bold">30%</span> efficiency improvement and <span class="text-accent font-bold">45%</span> manual-process reduction through targeted digital modernization and automation.', metrics: Object.freeze([Object.freeze({ value: '30%', label: 'efficiency gain' }), Object.freeze({ value: '45%', label: 'fewer manual processes' })]), delay: 0 }),
+      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Cybersecurity & Control Maturity', descriptionHtml: 'Embedded GDPR-aligned security governance and operational controls across core services, contributing to a <span class="text-accent font-bold">60%</span> reduction in security incidents.', metrics: Object.freeze([Object.freeze({ value: '60%', label: 'fewer security incidents' })]), delay: 100 }),
+      Object.freeze({ iconClass: 'fas fa-server', title: 'Scalable Operating Reliability', descriptionHtml: 'Stabilized and scaled infrastructure supporting <span class="text-accent font-bold">20PB+</span> scientific workloads while maintaining <span class="text-accent font-bold">99.99%</span> service availability in production environments.', metrics: Object.freeze([Object.freeze({ value: '20PB+', label: 'scientific data supported' }), Object.freeze({ value: '99.99%', label: 'service availability' })]), delay: 200 }),
+      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Governance, Capital Efficiency & Vendor Performance', descriptionHtml: 'Restructured supplier governance and contract strategy: contract analysis and process optimisation produced <span class="text-accent font-bold">40-60%</span> optimisation in targeted agreements and improved service accountability.', metrics: Object.freeze([Object.freeze({ value: '40-60%', label: 'optimisation in targeted contracts' })]), delay: 300 })
     ]),
     skillGroups: Object.freeze([
       Object.freeze({ iconClass: 'fas fa-cloud', title: 'Infrastructure & Cloud', items: Object.freeze(['Endpoint management', 'Collaboration stack (M365)', 'SSO / MFA / identity integrations', 'VMware vSphere/Horizon, OpenNebula, oVirt', 'Linux & Windows Server', 'Hybrid Cloud, Docker, Kubernetes']), delay: 0 }),
@@ -296,6 +297,7 @@ const I18N = Object.freeze({
         scrollToAboutLabel: 'Ir a la sección Perfil',
         languageSwitcherLabel: 'Selector de idioma',
         currentBadgeLabel: 'Cargo actual',
+        impactScope: 'Human Technopole · desde 2023',
         aboutPhotoAlt: 'Retrato de Carlos Fernández San Millán',
         contactDraft: Object.freeze({ subject: 'Contacto web de {name}', visitor: 'visitante', name: 'Nombre', email: 'Email', message: 'Mensaje' }),
         socialLinkLabels: Object.freeze({
@@ -306,10 +308,10 @@ const I18N = Object.freeze({
       })
     }),
     achievements: Object.freeze([
-      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Transformación de estrategia a ejecución', descriptionHtml: 'Convertí estrategia en ejecución en Human Technopole, logrando <span class="text-accent font-bold">30%</span> de mejora de eficiencia y <span class="text-accent font-bold">45%</span> de reducción de procesos manuales mediante modernización digital y automatización.', delay: 0 }),
-      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Madurez en ciberseguridad y control', descriptionHtml: 'Implanté gobierno de seguridad y controles operativos alineados con GDPR, contribuyendo a una reducción del <span class="text-accent font-bold">60%</span> en incidentes.', delay: 100 }),
-      Object.freeze({ iconClass: 'fas fa-server', title: 'Fiabilidad operativa escalable', descriptionHtml: 'Estabilicé y escalé infraestructura para cargas científicas de <span class="text-accent font-bold">20PB+</span>, manteniendo <span class="text-accent font-bold">99.99%</span> de disponibilidad.', delay: 200 }),
-      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Gobierno, eficiencia de capital y proveedores', descriptionHtml: 'Reestructuré el gobierno de proveedores y la estrategia contractual: el análisis de contratos y la optimización de procesos lograron una optimización del <span class="text-accent font-bold">40-60%</span> en los acuerdos seleccionados.', delay: 300 })
+      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Transformación de estrategia a ejecución', descriptionHtml: 'Convertí estrategia en ejecución en Human Technopole, logrando <span class="text-accent font-bold">30%</span> de mejora de eficiencia y <span class="text-accent font-bold">45%</span> de reducción de procesos manuales mediante modernización digital y automatización.', metrics: Object.freeze([Object.freeze({ value: '30%', label: 'mejora de eficiencia' }), Object.freeze({ value: '45%', label: 'menos procesos manuales' })]), delay: 0 }),
+      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Madurez en ciberseguridad y control', descriptionHtml: 'Implanté gobierno de seguridad y controles operativos alineados con GDPR, contribuyendo a una reducción del <span class="text-accent font-bold">60%</span> en incidentes.', metrics: Object.freeze([Object.freeze({ value: '60%', label: 'menos incidentes de seguridad' })]), delay: 100 }),
+      Object.freeze({ iconClass: 'fas fa-server', title: 'Fiabilidad operativa escalable', descriptionHtml: 'Estabilicé y escalé infraestructura para cargas científicas de <span class="text-accent font-bold">20PB+</span>, manteniendo <span class="text-accent font-bold">99.99%</span> de disponibilidad.', metrics: Object.freeze([Object.freeze({ value: '20PB+', label: 'datos científicos soportados' }), Object.freeze({ value: '99.99%', label: 'disponibilidad del servicio' })]), delay: 200 }),
+      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Gobierno, eficiencia de capital y proveedores', descriptionHtml: 'Reestructuré el gobierno de proveedores y la estrategia contractual: el análisis de contratos y la optimización de procesos lograron una optimización del <span class="text-accent font-bold">40-60%</span> en los acuerdos seleccionados.', metrics: Object.freeze([Object.freeze({ value: '40-60%', label: 'optimización en contratos seleccionados' })]), delay: 300 })
     ]),
     skillGroups: Object.freeze([
       Object.freeze({ iconClass: 'fas fa-cloud', title: 'Infraestructura y Cloud', items: Object.freeze(['Gestión de endpoints', 'Stack de colaboración (M365)', 'Integraciones SSO / MFA / identidad', 'VMware vSphere/Horizon, OpenNebula, oVirt', 'Linux y Windows Server', 'Cloud híbrido, Docker, Kubernetes']), delay: 0 }),
@@ -426,6 +428,7 @@ const I18N = Object.freeze({
         scrollToAboutLabel: 'Vai alla sezione Profilo',
         languageSwitcherLabel: 'Selettore lingua',
         currentBadgeLabel: 'Ruolo Attuale',
+        impactScope: 'Human Technopole · dal 2023',
         aboutPhotoAlt: 'Ritratto di Carlos Fernández San Millán',
         contactDraft: Object.freeze({ subject: 'Contatto web da {name}', visitor: 'visitatore', name: 'Nome', email: 'Email', message: 'Messaggio' }),
         socialLinkLabels: Object.freeze({
@@ -436,10 +439,10 @@ const I18N = Object.freeze({
       })
     }),
     achievements: Object.freeze([
-      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Trasformazione da strategia a esecuzione', descriptionHtml: 'Trasformata la strategia in esecuzione in Human Technopole, con <span class="text-accent font-bold">30%</span> di miglioramento dell\'efficienza e <span class="text-accent font-bold">45%</span> di riduzione dei processi manuali tramite modernizzazione digitale e automazione.', delay: 0 }),
-      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Maturità in cybersecurity e controllo', descriptionHtml: 'Implementata governance della sicurezza e controlli operativi allineati al GDPR, contribuendo a una riduzione del <span class="text-accent font-bold">60%</span> degli incidenti.', delay: 100 }),
-      Object.freeze({ iconClass: 'fas fa-server', title: 'Affidabilità operativa scalabile', descriptionHtml: 'Stabilizzate e scalate infrastrutture per workload scientifici di <span class="text-accent font-bold">20PB+</span> mantenendo <span class="text-accent font-bold">99.99%</span> di disponibilità.', delay: 200 }),
-      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Governance, efficienza del capitale e fornitori', descriptionHtml: 'Ristrutturata la governance fornitori e la strategia contrattuale: analisi dei contratti e ottimizzazione dei processi hanno prodotto un\'ottimizzazione del <span class="text-accent font-bold">40-60%</span> sugli accordi selezionati.', delay: 300 })
+      Object.freeze({ iconClass: 'fas fa-trophy', title: 'Trasformazione da strategia a esecuzione', descriptionHtml: 'Trasformata la strategia in esecuzione in Human Technopole, con <span class="text-accent font-bold">30%</span> di miglioramento dell\'efficienza e <span class="text-accent font-bold">45%</span> di riduzione dei processi manuali tramite modernizzazione digitale e automazione.', metrics: Object.freeze([Object.freeze({ value: '30%', label: 'miglioramento dell’efficienza' }), Object.freeze({ value: '45%', label: 'processi manuali in meno' })]), delay: 0 }),
+      Object.freeze({ iconClass: 'fas fa-shield-alt', title: 'Maturità in cybersecurity e controllo', descriptionHtml: 'Implementata governance della sicurezza e controlli operativi allineati al GDPR, contribuendo a una riduzione del <span class="text-accent font-bold">60%</span> degli incidenti.', metrics: Object.freeze([Object.freeze({ value: '60%', label: 'incidenti di sicurezza in meno' })]), delay: 100 }),
+      Object.freeze({ iconClass: 'fas fa-server', title: 'Affidabilità operativa scalabile', descriptionHtml: 'Stabilizzate e scalate infrastrutture per workload scientifici di <span class="text-accent font-bold">20PB+</span> mantenendo <span class="text-accent font-bold">99.99%</span> di disponibilità.', metrics: Object.freeze([Object.freeze({ value: '20PB+', label: 'dati scientifici supportati' }), Object.freeze({ value: '99.99%', label: 'disponibilità del servizio' })]), delay: 200 }),
+      Object.freeze({ iconClass: 'fas fa-chart-line', title: 'Governance, efficienza del capitale e fornitori', descriptionHtml: 'Ristrutturata la governance fornitori e la strategia contrattuale: analisi dei contratti e ottimizzazione dei processi hanno prodotto un\'ottimizzazione del <span class="text-accent font-bold">40-60%</span> sugli accordi selezionati.', metrics: Object.freeze([Object.freeze({ value: '40-60%', label: 'ottimizzazione sui contratti selezionati' })]), delay: 300 })
     ]),
     skillGroups: Object.freeze([
       Object.freeze({ iconClass: 'fas fa-cloud', title: 'Infrastruttura e Cloud', items: Object.freeze(['Gestione endpoint', 'Stack collaboration (M365)', 'Integrazioni SSO / MFA / identità', 'VMware vSphere/Horizon, OpenNebula, oVirt', 'Linux e Windows Server', 'Cloud ibrido, Docker, Kubernetes']), delay: 0 }),

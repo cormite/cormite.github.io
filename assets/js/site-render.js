@@ -480,6 +480,18 @@ function applyDocumentMetadata(content) {
     }).join('');
   }
 
+  // The headline figures of an impact card. Each one is also stated in the card's sentence (tests hold this), and it
+  // counts up from zero when it scrolls into view (site-effects.js, data-count).
+  function renderImpactMetrics(metrics) {
+    if (!metrics || !metrics.length) return '';
+    return '<div class="impact-metrics flex flex-wrap gap-x-10 gap-y-4 mb-6">' + metrics.map((m) => (
+      '<div class="impact-metric">' +
+      `<span class="impact-value block font-display text-5xl font-bold text-accent leading-none" data-count="${m.value}">${m.value}</span>` +
+      `<span class="impact-label block mt-2 text-sm text-white/70">${m.label}</span>` +
+      '</div>'
+    )).join('') + '</div>';
+  }
+
   function renderAchievements(content) {
     const container = byId('achievements-grid');
     if (!container) return;
@@ -488,12 +500,14 @@ function applyDocumentMetadata(content) {
       const iconName = item.iconClass.split(/\s+/).find((token) => token.startsWith('fa-'));
       const delayAttr = item.delay ? ` data-aos-delay="${item.delay}"` : '';
       return (
-        `<li class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover-card group" data-aos="fade-up"${delayAttr}>` +
+        `<li class="flex flex-col bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover-card group" data-aos="fade-up"${delayAttr}>` +
         '<div class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-6 group-hover:bg-accent transition-colors">' +
         renderIconSvg(iconName, 'text-2xl text-accent group-hover:text-white transition-colors', true) +
         '</div>' +
+        renderImpactMetrics(item.metrics) +
         `<h3 class="text-xl font-bold text-white mb-3">${item.title}</h3>` +
-        `<p class="text-white/70 leading-relaxed">${item.descriptionHtml}</p>` +
+        `<p class="text-white/70 leading-relaxed mb-6">${item.descriptionHtml}</p>` +
+        `<p class="impact-scope mt-auto pt-4 border-t border-white/10 text-xs font-semibold uppercase tracking-widest text-white/70">${content.staticText.ui.impactScope}</p>` +
         '</li>'
       );
     }).join('');
