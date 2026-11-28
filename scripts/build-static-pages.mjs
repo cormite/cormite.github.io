@@ -104,30 +104,17 @@ function setMeta(document, selector, value, attribute = 'content') {
   if (node) node.setAttribute(attribute, value);
 }
 
-function setText(document, id, value) {
+// Template slots are optional: a missing id leaves the page as it is.
+function withNode(document, id, apply) {
   const node = document.getElementById(id);
-  if (node) node.textContent = value;
+  if (node) apply(node);
 }
-
-function setHtml(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.innerHTML = value;
-}
-
-function setPlaceholder(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('placeholder', value);
-}
-
-function setHref(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('href', value);
-}
-
-function setAria(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('aria-label', value);
-}
+const setText = (document, id, value) => withNode(document, id, (node) => { node.textContent = value; });
+const setHtml = (document, id, value) => withNode(document, id, (node) => { node.innerHTML = value; });
+const setAttribute = (name) => (document, id, value) => withNode(document, id, (node) => node.setAttribute(name, value));
+const setPlaceholder = setAttribute('placeholder');
+const setHref = setAttribute('href');
+const setAria = setAttribute('aria-label');
 
 // ---------------------------------------------------------------------------
 // Asset pipeline: one hashed JS bundle + one hashed CSS bundle (assets/dist)
