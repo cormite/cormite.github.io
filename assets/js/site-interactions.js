@@ -184,38 +184,15 @@
     if (!form || !status || !nameField || !emailField || !messageField) return;
     if (form.getAttribute('data-bound') === 'true') return;
 
+    let hideStatusTimer = 0; // one confirmation on screen: a new send restarts its five seconds
     form.addEventListener('submit', (event) => {
       event.preventDefault();
 
-      const currentLanguage = getCurrentLanguage();
-      const content = I18N[currentLanguage] || I18N[DEFAULT_LANG];
       const name = nameField.value.trim();
       const email = emailField.value.trim();
       const message = messageField.value.trim();
 
-      const subjectText = currentLanguage === 'es'
-        ? `Contacto web de ${name || 'visitante'}`
-        : (currentLanguage === 'it' ? `Contatto web da ${name || 'visitatore'}` : `Website contact from ${name || 'visitor'}`);
-
-      const bodyPrefix = currentLanguage === 'es'
-        ? `Nombre: ${name}
-Email: ${email}
-
-Mensaje:
-${message}`
-        : (currentLanguage === 'it'
-          ? `Nome: ${name}
-Email: ${email}
-
-Messaggio:
-${message}`
-          : `Name: ${name}
-Email: ${email}
-
-Message:
-${message}`);
-
-      const mailto = `mailto:${content.profile.contactEmail}?subject=${safeEncode(subjectText)}&body=${safeEncode(bodyPrefix)}`;
+      const mailto = contactMailto({ name, email, message });
       trackEvent('contact_email_draft_opened', {
         method: 'contact_form',
         has_name: Boolean(name),
@@ -226,7 +203,8 @@ ${message}`);
       status.classList.remove('hidden');
       form.reset();
 
-      global.setTimeout(() => {
+      global.clearTimeout(hideStatusTimer);
+      hideStatusTimer = global.setTimeout(() => {
         status.classList.add('hidden');
       }, 5000);
     });
@@ -336,7 +314,17 @@ ${message}`);
     if (global.__SITE_EFFECTS) global.__SITE_EFFECTS.enhanceEffects();
   }
 
+  // The email draft the contact form opens, in the page language. Pure: same input, same link.
+  function contactMailto({ name, email, message }) {
+    const content = I18N[getCurrentLanguage()] || I18N[DEFAULT_LANG];
+    const draft = content.staticText.ui.contactDraft;
+    const subject = draft.subject.replace('{name}', name || draft.visitor);
+    const body = `${draft.name}: ${name}\n${draft.email}: ${email}\n\n${draft.message}:\n${message}`;
+    return `mailto:${content.profile.contactEmail}?subject=${safeEncode(subject)}&body=${safeEncode(body)}`;
+  }
+
   global.__SITE_INTERACTIONS = Object.freeze({
+    contactMailto,
     enhanceUi,
     inferSocialPlatform,
     trackEvent,

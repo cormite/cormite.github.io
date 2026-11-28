@@ -1,14 +1,20 @@
 import { test, expect } from 'playwright/test';
 import zlib from 'node:zlib';
+import fs from 'node:fs';
+import vm from 'node:vm';
 
 // Performance budget: deterministic limits on bytes, requests and loading behaviour of the first visit.
 // Sizes are the compressed (gzip level 9) size of text files and the raw size of already-compressed files (fonts, images),
 // which is what a CDN sends. Timing (LCP, CLS) is not asserted here: it is machine-dependent; CLS has its own test.
 // Current numbers (2026-11-05): 9 requests, about 152 KB in total. Each limit has roughly 30% headroom, so a real
 // regression fails CI while normal content edits do not. Raise a limit only on purpose, in a commit that says why.
+const sandbox = {};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(fs.readFileSync('assets/js/site-content.js', 'utf8'), sandbox);
+const PUBLIC_BUDGET = sandbox.__SITE_CONTENT.SITE_CONFIG.performanceBudget; // the numbers the site states publicly
 const BUDGET = Object.freeze({
-  totalKB: 200,
-  requests: 12,
+  totalKB: PUBLIC_BUDGET.kb,
+  requests: PUBLIC_BUDGET.requests,
   htmlKB: 18,
   jsKB: 30,
   cssKB: 11,

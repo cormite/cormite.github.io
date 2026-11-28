@@ -95,3 +95,50 @@ test('JSON-LD dateModified is the pinned build date on every page', () => {
     fs.rmSync(copy.parent, { recursive: true, force: true });
   }
 });
+
+test('the About portrait is described in the page language', async ({ page }) => {
+  const alts = {};
+  for (const { path: pagePath, lang } of PAGES) {
+    await page.goto(pagePath);
+    alts[lang] = await page.locator('#about picture img').getAttribute('alt');
+  }
+  expect(new Set(Object.values(alts)).size, JSON.stringify(alts)).toBe(3);
+  for (const alt of Object.values(alts)) expect(alt).toContain('Carlos Fernández San Millán');
+});
+
+test('the contact form drafts its email in the page language', async ({ page }) => {
+  const drafts = {};
+  for (const { path: pagePath, lang } of PAGES) {
+    await page.goto(pagePath);
+    drafts[lang] = await page.evaluate(() => {
+      const href = window.__SITE_INTERACTIONS.contactMailto({ name: 'Ada', email: 'ada@example.org', message: 'Hello' });
+      const url = new URL(href);
+      return { to: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body') };
+    });
+  }
+  expect(drafts.en.subject).toBe('Website contact from Ada');
+  expect(drafts.es.subject).toBe('Contacto web de Ada');
+  expect(drafts.it.subject).toBe('Contatto web da Ada');
+  expect(drafts.it.body).toBe('Nome: Ada\nEmail: ada@example.org\n\nMessaggio:\nHello');
+  for (const draft of Object.values(drafts)) expect(draft.to).toContain('@');
+});
+
+test('a second send keeps its confirmation for the full five seconds', async ({ page }) => {
+  await page.clock.install();
+  await declineConsent(page);
+  await page.goto('/');
+  const send = async () => {
+    await page.fill('#contact-name', 'Ada');
+    await page.fill('#contact-email', 'ada@example.org');
+    await page.fill('#contact-message', 'Hello');
+    await page.locator('#contact-form-submit-button').click();
+  };
+  const status = page.locator('#form-success');
+  await send();
+  await page.clock.runFor(4000);
+  await send();
+  await page.clock.runFor(2000); // the first send's timer would fire here
+  await expect(status).not.toHaveClass(/hidden/);
+  await page.clock.runFor(3500);
+  await expect(status).toHaveClass(/hidden/);
+});

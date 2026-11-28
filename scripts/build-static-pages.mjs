@@ -165,10 +165,10 @@ function photoSet(prefix, ext) {
   return PHOTO_WIDTHS.map((w) => `${prefix}assets/img/photo-${w}.${ext} ${w}w`).join(', ');
 }
 
-function pictureMarkup(prefix, kind) {
+function pictureMarkup(prefix, kind, aboutAlt) {
   const hero = kind === 'hero';
   const sizes = hero ? '320px' : '(min-width: 1024px) 576px, calc(100vw - 2rem)';
-  const alt = hero ? 'Carlos Fernández San Millán' : 'About Carlos';
+  const alt = hero ? 'Carlos Fernández San Millán' : aboutAlt;
   const imgAttrs = hero
     ? 'fetchpriority="high" decoding="async" class="w-full h-full object-cover"'
     : 'loading="lazy" decoding="async" class="rounded-2xl shadow-2xl w-full object-cover object-top h-[500px]"';
@@ -226,7 +226,7 @@ function ensureMeta(document, attr, key, value) {
   node.setAttribute('content', value);
 }
 
-function injectPerformanceAndSecurity(document, prefix, bundles) {
+function injectPerformanceAndSecurity(document, prefix, bundles, content) {
   document.documentElement.setAttribute('data-prerendered', 'true');
   addHead(document, `\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
   ensureMeta(document, 'property', 'og:image:width', '1200');
@@ -244,7 +244,7 @@ function injectPerformanceAndSecurity(document, prefix, bundles) {
   ].join('\n'));
   document.body.insertAdjacentHTML('beforeend', `\n<script src="${prefix}${bundles.js}" defer></script>\n`);
   document.querySelectorAll('picture[data-photo]').forEach((node) => {
-    node.innerHTML = pictureMarkup(prefix, node.getAttribute('data-photo'));
+    node.innerHTML = pictureMarkup(prefix, node.getAttribute('data-photo'), content.staticText.ui.aboutPhotoAlt);
     node.removeAttribute('data-photo');
   });
 }
@@ -687,7 +687,7 @@ function populateDocument(document, siteContent, lang, bundles) {
   setText(document, 'current-date', currentDate);
   setHtml(document, 'footer-copyright', `&copy; <span id="current-year">${currentYear}</span> ${content.staticText.footerCopyright}`);
 
-  injectPerformanceAndSecurity(document, prefix, bundles);
+  injectPerformanceAndSecurity(document, prefix, bundles, content);
 }
 
 function buildPage(siteContent, lang, bundles) {
