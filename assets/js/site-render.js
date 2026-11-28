@@ -37,7 +37,6 @@
   }
 
   let currentLanguage = DEFAULT_LANG;
-  let closeMobileMenuRef = null;
 
   // One build date for every stamp on a page (JSON-LD, footer). The build sets it; a missing value is a build error.
   function buildDate() {
@@ -52,16 +51,6 @@
 
   function setCurrentLanguage(lang) {
     currentLanguage = lang;
-  }
-
-  function registerMobileMenuCloser(callback) {
-    closeMobileMenuRef = callback;
-  }
-
-  function closeMobileMenuIfOpen() {
-    if (typeof closeMobileMenuRef === 'function') {
-      closeMobileMenuRef(false);
-    }
   }
 
   // Pages live at / and /<lang>/, so a language page reaches the root files one level up.
@@ -286,17 +275,6 @@ function applyDocumentMetadata(content) {
     container.appendChild(wrapper);
   }
 
-  function bindLanguageSwitchers() {
-    document.querySelectorAll('.lang-btn').forEach((link) => {
-      link.addEventListener('click', () => {
-        const lang = link.getAttribute('data-lang');
-        if (!lang || !LANGS.includes(lang)) return;
-
-        closeMobileMenuIfOpen();
-      });
-    });
-  }
-
   function renderNavigationLinks(content) {
     const desktopContainer = byId('nav-links-desktop');
     const mobileContainer = byId('nav-links-mobile');
@@ -318,8 +296,6 @@ function applyDocumentMetadata(content) {
       mobileContainer.innerHTML = renderLinks(true);
       renderLanguageSwitcher(mobileContainer, true, content);
     }
-
-    bindLanguageSwitchers();
   }
 
   function renderSocialLinks(content) {
@@ -589,7 +565,6 @@ function applyDocumentMetadata(content) {
     detectLanguage,
     getCurrentLanguage,
     setCurrentLanguage,
-    registerMobileMenuCloser,
     renderAll
   });
 }(globalThis));

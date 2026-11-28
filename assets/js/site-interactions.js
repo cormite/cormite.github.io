@@ -6,12 +6,12 @@
   const utils = global.__SITE_UTILS || {};
   const icons = global.__SITE_ICONS || {};
 
-  const { I18N, DEFAULT_LANG, getCurrentLanguage, registerMobileMenuCloser } = render;
+  const { I18N, DEFAULT_LANG, getCurrentLanguage } = render;
   const { byId } = dom;
   const { prefersReducedMotion, getProtocol, safeEncode } = utils;
   const { upgradeLegacyIcons } = icons;
 
-  if (!I18N || !DEFAULT_LANG || !getCurrentLanguage || !registerMobileMenuCloser || !byId || !prefersReducedMotion || !getProtocol || !safeEncode || !upgradeLegacyIcons) {
+  if (!I18N || !DEFAULT_LANG || !getCurrentLanguage || !byId || !prefersReducedMotion || !getProtocol || !safeEncode || !upgradeLegacyIcons) {
     throw new Error('site-interactions.js requires site-render.js, site-dom.js, site-utils.js, and site-icons.js');
   }
 
@@ -142,8 +142,6 @@
       mobileMenuBtn.setAttribute('aria-expanded', 'true');
       closeMenuBtn.focus();
     };
-
-    registerMobileMenuCloser(closeMenu);
 
     mobileMenuBtn.addEventListener('click', openMenu);
     closeMenuBtn.addEventListener('click', () => closeMenu(true));

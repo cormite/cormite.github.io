@@ -4,7 +4,6 @@
 
 const LANGS = Object.freeze(['en', 'es', 'it']);
 const DEFAULT_LANG = 'en';
-const LANG_STORAGE_KEY = 'site_lang';
 // THE ONE PLACE THE SITE'S DOMAIN IS DEFINED. Everything else (canonical/hreflang/Open Graph, JSON-LD, sitemap,
 // robots.txt, CNAME, the social card, link classification and the tests) derives from this value.
 const SITE_ORIGIN = 'https://carlosfernandezsanmillan.com';
@@ -447,7 +446,6 @@ const I18N = Object.freeze({
 global.__SITE_CONTENT = Object.freeze({
   LANGS,
   DEFAULT_LANG,
-  LANG_STORAGE_KEY,
   SITE_CONFIG,
   CV_FILES,
   VCARD_FILES,
