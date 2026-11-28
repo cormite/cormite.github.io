@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[rel~=nofollow], [download]"}}]},"eagerness":"moderate"}]}</script>
 <title>How this site is built | Carlos Fernández San Millán</title>
 <meta name="description" content="The decisions behind this site: what was chosen, why, and what each choice costs.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -27,16 +28,16 @@
 <h1 class="display-font">How this site is built</h1>
 <p class="doc-intro">Each section is a decision: what I needed, what I chose, and what that choice costs. The costs matter more than the choices.</p>
 <section class="doc-section" aria-labelledby="doc-flow"><h2 id="doc-flow">What happens when you open a page</h2>
-<ol class="doc-flow"><li>Your browser asks the nearest Cloudflare location. While it prepares the answer, it already tells your browser which files to fetch first (an early hint).</li><li>The page arrives as finished HTML with the security headers attached. There is no application server behind it.</li><li>The stylesheet, script and fonts come from the same place. Their names carry a fingerprint of their content, so your browser can keep them for a year.</li><li>In browsers that support it, resting your pointer on a link prepares the next page in the background, so it opens instantly.</li></ol></section>
+<ol class="doc-flow"><li>Your browser looks up the address (signed with DNSSEC) and asks the nearest GitHub Pages server for the page.</li><li>The page arrives as finished HTML with its security policy inside it. There is no application server behind it.</li><li>The stylesheet, script and fonts come from the same place. Their names carry a fingerprint of their content, so a changed file always gets a new name and is never served stale.</li><li>In browsers that support it, resting your pointer on a link prepares the next page in the background, so it opens instantly.</li></ol></section>
 <section class="doc-section" aria-labelledby="doc-s0"><h2 id="doc-s0">No framework</h2>
 <p>A page about one person should open at once, even on a poor connection. So the site is plain HTML, one stylesheet and one script that stays under 30 KB compressed, and the pages are built in advance: the same code that would draw the page in your browser draws it at build time, so you receive finished HTML.</p>
 <p>The cost is a small build script that I maintain myself instead of leaning on a framework’s conventions.</p></section>
 <section class="doc-section" aria-labelledby="doc-s1"><h2 id="doc-s1">Static files and no server code</h2>
 <p>With no database and no application server there is nothing to patch in the request path. The contact form opens your mail program with a prepared draft rather than posting to a service I would have to defend.</p>
 <p>The cost is that the site cannot store anything for me, such as messages.</p></section>
-<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">Cloudflare for production, with a fallback</h2>
-<p>Cloudflare Pages lets me send real security headers and keep fingerprinted files for a year; the free static hosting I started on cannot set headers at all.</p>
-<p>The cost is one more vendor and a secret to protect. The earlier hosting stays ready as a fallback, so going back takes minutes.</p></section>
+<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">GitHub Pages for production, Cloudflare for DNS</h2>
+<p>Cloudflare Pages can send real security headers, but its shared addresses are blocked in Spain during football matches by court order, often for hours. Measured from 29 September 2026, the two addresses this site used were blocked on twelve or more match days; GitHub Pages, which hands browsers four addresses, lost one of them once, for twelve minutes. So GitHub Pages serves the site, Cloudflare keeps the DNS with DNSSEC, and the Cloudflare copy stays ready as a fallback.</p>
+<p>The cost: GitHub Pages cannot send response headers, so the security policy lives inside each page, and files are cached for ten minutes instead of a year.</p></section>
 <section class="doc-section" aria-labelledby="doc-s3"><h2 id="doc-s3">A strict Content Security Policy</h2>
 <p>Scripts may only come from this site, plus Google’s analytics once you accept. That rules out whole classes of attack.</p>
 <p>The cost is that convenient shortcuts such as inline scripts are not allowed, so every behaviour lives in a file the policy can name.</p></section>

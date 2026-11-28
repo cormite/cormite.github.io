@@ -9,7 +9,7 @@ feature/* ──PR──▶ test ──auto──▶ STAGING (browser-testable)
 | Environment | Branch | URL | Trigger |
 |---|---|---|---|
 | Staging (private) | `test` | https://cormite-staging.pages.dev (password prompt) | automatic on every push to `test` (Cloudflare Pages Git integration) |
-| Production | `master` | https://www.cormite.com | **manual only** (`Deploy production` workflow) |
+| Production | `master` | https://carlosfernandezsanmillan.com (GitHub Pages; Cloudflare Pages on standby) | **manual only** (`Deploy production` workflow) |
 
 Production is never updated by a push. Two gates apply:
 1. Run **Actions → Deploy production → Run workflow** on `master` and type `DEPLOY`.
@@ -79,7 +79,40 @@ runner image is pinned to `ubuntu-24.04` so builds do not change under us.
 
 `scripts/assemble-site.mjs` is shared by staging and production: it copies an explicit allowlist of files (never the whole repo), and fails if any file referenced by the pages is missing.
 
-## Production on Cloudflare Pages (real security headers) - LIVE since 2026-11-05
+## Production on GitHub Pages (decided 2026-11-28)
+
+**Why.** Spanish providers block shared Cloudflare addresses during LaLiga matches by court order. The public monitor
+hayahora.futbol (data from 29 Sep 2026) shows this site's Cloudflare addresses 188.114.96.5 / 188.114.97.5 blocked on
+12-13 match days, 74-103 hours per provider. GitHub Pages (185.199.108-111.153, four addresses) had one address blocked
+once, for 12 minutes. Production therefore runs on GitHub Pages; Cloudflare keeps the DNS (DNSSEC) and the Cloudflare
+Pages project stays deployable as a fallback.
+
+**What changes.** GitHub Pages sends no custom headers: no HSTS header, no frame-ancestors, no Permissions-Policy, 10-minute
+caching. The CSP (with `upgrade-insecure-requests`) and the speculation rules are inside every page.
+`scripts/verify-live.mjs --target github-pages` checks what this host can be held to; the uptime workflow passes the target.
+
+**Cutover, in this order** (do it on a weekday evening with no LaLiga match; steps 4-5 can show a certificate warning for
+a few minutes while GitHub issues the certificate):
+1. GitHub -> Settings -> Pages: Source = GitHub Actions; Custom domain = `carlosfernandezsanmillan.com` (replaces
+   `www.cormite.com`). GitHub account -> Settings -> Pages -> Verified domains: verify the domain (TXT record) so nobody
+   else can claim it.
+2. GitHub -> Settings -> Secrets and variables -> Actions -> Variables: `PRODUCTION_TARGET` = `github-pages`; delete
+   `PRODUCTION_URL` (the URL then comes from `SITE_ORIGIN`).
+3. Merge `test` into `master`, run **Deploy production** (type `DEPLOY`, approve). This publishes the current site to
+   GitHub Pages before any visitor is sent there. Its verify step may fail until DNS moves; that is expected here.
+4. Cloudflare -> `carlosfernandezsanmillan.com` -> DNS: remove the Pages custom domain / proxied records for `@` and `www`,
+   then add, all **DNS only (grey cloud)**: `A @` 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153;
+   `AAAA @` 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153; `CNAME www` ->
+   `cormite.github.io`. Leave MX, SPF, DMARC and the other TXT records as they are. Redirect rules for this zone stop
+   applying to grey-cloud records; GitHub redirects `www` to the apex itself, keeping path and query.
+5. GitHub -> Settings -> Pages: wait for the certificate, then tick **Enforce HTTPS**.
+6. Re-run **Deploy production**; its verify step must pass on the real domain. Then run the **Uptime** workflow by hand.
+The legacy `cormite.com` zone keeps its Cloudflare redirect; only that redirect is exposed to match-time blocks.
+
+**Rollback (about 5 minutes):** Cloudflare -> Workers & Pages -> `cormite-production` -> Custom domains -> add the apex and
+`www` again (Cloudflare recreates proxied records); set `PRODUCTION_TARGET` = `cloudflare`; re-run Deploy production.
+
+## Production on Cloudflare Pages (real security headers) - LIVE 2026-11-05, standby after the GitHub Pages cutover
 GitHub Pages cannot send HTTP response headers, so the live site has no HSTS, clickjacking protection, Referrer/Permissions
 policy or CSP *header* (the CSP `<meta>` still applies). Cloudflare Pages can, and it also allows one-year immutable caching
 for the content-hashed bundles. The same `Deploy production` workflow (DEPLOY + reviewer approval) publishes to either target,

@@ -8,7 +8,9 @@ const PAGES = [['/trust/', 'en', 'Trust and security'], ['/es/trust/', 'es', 'Co
 for (const [url, lang, title] of PAGES) {
   test(`${url} is a complete, script-free page in ${lang}`, async ({ page, request }) => {
     const html = await (await request.get(url)).text();
-    expect(html).not.toMatch(/<script/i); // nothing runs, nothing loads: the privacy page does not track
+    // Nothing runs, nothing tracks: the only <script> allowed is the speculation-rules data block (no code; it lets
+    // Chromium prepare this site's own pages on hover).
+    expect(html.replace(/<script type="speculationrules">[^<]*<\/script>/g, '')).not.toMatch(/<script/i);
     expect(html).toMatch(/<meta http-equiv="Content-Security-Policy"/);
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);

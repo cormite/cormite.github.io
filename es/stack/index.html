@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[rel~=nofollow], [download]"}}]},"eagerness":"moderate"}]}</script>
 <title>Cómo está construido este sitio | Carlos Fernández San Millán</title>
 <meta name="description" content="Las decisiones detrás de este sitio: qué se eligió, por qué y qué cuesta cada elección.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -27,16 +28,16 @@
 <h1 class="display-font">Cómo está construido este sitio</h1>
 <p class="doc-intro">Cada apartado es una decisión: qué necesitaba, qué elegí y qué cuesta esa elección. Los costes importan más que las elecciones.</p>
 <section class="doc-section" aria-labelledby="doc-flow"><h2 id="doc-flow">Qué ocurre cuando abres una página</h2>
-<ol class="doc-flow"><li>Tu navegador pregunta a la ubicación de Cloudflare más cercana. Mientras prepara la respuesta, ya le indica qué archivos debe pedir primero (una pista temprana).</li><li>La página llega como HTML terminado, con las cabeceras de seguridad. Detrás no hay ningún servidor de aplicaciones.</li><li>La hoja de estilo, el script y las fuentes salen del mismo sitio. Sus nombres llevan una huella de su contenido, así que tu navegador puede guardarlos un año.</li><li>En los navegadores que lo permiten, al apoyar el puntero sobre un enlace se prepara en segundo plano la página siguiente, y se abre al instante.</li></ol></section>
+<ol class="doc-flow"><li>Tu navegador busca la dirección (firmada con DNSSEC) y pide la página al servidor de GitHub Pages más cercano.</li><li>La página llega como HTML terminado, con su política de seguridad dentro. Detrás no hay ningún servidor de aplicaciones.</li><li>La hoja de estilo, el script y las fuentes salen del mismo sitio. Sus nombres llevan una huella de su contenido, así que un archivo cambiado siempre recibe un nombre nuevo y nunca se sirve desfasado.</li><li>En los navegadores que lo permiten, al apoyar el puntero sobre un enlace se prepara en segundo plano la página siguiente, y se abre al instante.</li></ol></section>
 <section class="doc-section" aria-labelledby="doc-s0"><h2 id="doc-s0">Sin framework</h2>
 <p>Una página sobre una sola persona debe abrirse al momento, incluso con mala conexión. Por eso el sitio es HTML sencillo, una hoja de estilo y un script que se mantiene por debajo de 30 KB comprimido, y las páginas se construyen de antemano: el mismo código que dibujaría la página en tu navegador la dibuja al compilar, y tú recibes HTML terminado.</p>
 <p>El coste es un pequeño script de compilación que mantengo yo mismo en lugar de apoyarme en las convenciones de un framework.</p></section>
 <section class="doc-section" aria-labelledby="doc-s1"><h2 id="doc-s1">Archivos estáticos y sin código de servidor</h2>
 <p>Sin base de datos ni servidor de aplicaciones, no hay nada que parchear en el camino de la petición. El formulario de contacto abre tu programa de correo con un borrador preparado en lugar de enviar los datos a un servicio que yo tendría que defender.</p>
 <p>El coste es que el sitio no puede guardar nada por mí, como los mensajes.</p></section>
-<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">Cloudflare para producción, con respaldo</h2>
-<p>Cloudflare Pages me permite enviar cabeceras de seguridad reales y conservar durante un año los archivos con huella; el alojamiento estático gratuito con el que empecé no puede fijar cabeceras.</p>
-<p>El coste es un proveedor más y un secreto que proteger. El alojamiento anterior sigue preparado como respaldo, de modo que volver atrás lleva minutos.</p></section>
+<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">GitHub Pages para producción, Cloudflare para el DNS</h2>
+<p>Cloudflare Pages puede enviar cabeceras de seguridad reales, pero sus direcciones compartidas se bloquean en España durante los partidos de fútbol por orden judicial, a menudo durante horas. Desde el 29 de septiembre de 2026, las dos direcciones que usaba este sitio se bloquearon en doce o más jornadas; GitHub Pages, que da cuatro direcciones al navegador, perdió una de ellas una vez, durante doce minutos. Por eso GitHub Pages sirve el sitio, Cloudflare mantiene el DNS con DNSSEC y la copia en Cloudflare sigue lista como respaldo.</p>
+<p>El coste: GitHub Pages no puede enviar cabeceras de respuesta, así que la política de seguridad va dentro de cada página, y los archivos se guardan en caché diez minutos en lugar de un año.</p></section>
 <section class="doc-section" aria-labelledby="doc-s3"><h2 id="doc-s3">Una Content Security Policy estricta</h2>
 <p>Los scripts solo pueden venir de este sitio, más la analítica de Google cuando aceptas. Eso descarta clases enteras de ataques.</p>
 <p>El coste es que no se permiten atajos cómodos como los scripts en línea, así que cada comportamiento vive en un archivo que la política puede nombrar.</p></section>

@@ -5,7 +5,8 @@
 
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' https://www.googletagmanager.com",
+  // 'inline-speculation-rules' allows the <script type="speculationrules"> block in each page and no other inline script.
+  "script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com",
   "style-src 'self'",
   "style-src-attr 'unsafe-inline'",
   "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
@@ -13,14 +14,15 @@ export const CSP_DIRECTIVES = [
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'"
+  "form-action 'self'",
+  'upgrade-insecure-requests'
 ];
 
 // Used in the <meta http-equiv> tag.
 export const CSP = CSP_DIRECTIVES.join('; ');
 
 // Header-only directives (ignored or invalid inside a <meta> CSP).
-export const CSP_HEADER = [...CSP_DIRECTIVES, "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
+export const CSP_HEADER = [...CSP_DIRECTIVES, "frame-ancestors 'none'"].join('; ');
 
 const BASELINE = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -37,8 +39,7 @@ const block = (pattern, headers) => [pattern, ...Object.entries(headers).map(([k
 // Cloudflare Pages `_headers` file for PRODUCTION.
 // `preloads` lists the render-critical files of the built pages ({ href, as, type?, crossorigin? }); Cloudflare turns
 // the Link header into a 103 Early Hints response, so the browser starts fetching them while the server is still
-// preparing the page. `/speculation-rules.json` lets Chromium prerender the next page on hover (other browsers ignore it).
-export const SPECULATION_RULES_PATH = '/assets/speculation-rules.json';
+// preparing the page. Speculation rules travel inside each page (build-static-pages.mjs), so they work on any host.
 
 export function linkHeader(preloads) {
   return preloads.map(({ href, as, type, crossorigin }) =>
@@ -47,14 +48,13 @@ export function linkHeader(preloads) {
 
 export function productionHeaders(preloads = []) {
   const longCache = 'public, max-age=31536000, immutable'; // content-hashed files never change
-  const page = { 'Speculation-Rules': `"${SPECULATION_RULES_PATH}"`, ...(preloads.length ? { Link: linkHeader(preloads) } : {}) };
+  const page = preloads.length ? { Link: linkHeader(preloads) } : {};
   return [
     block('/*', { ...BASELINE, 'Content-Security-Policy': CSP_HEADER }),
     block('/', page),
     block('/es/', page),
     block('/it/', page),
-    ...['/trust/', '/es/trust/', '/it/trust/', '/stack/', '/es/stack/', '/it/stack/', '/changelog/'].map((p) => block(p, { 'Speculation-Rules': page['Speculation-Rules'], ...(preloads.length ? { Link: linkHeader(preloads.filter((r) => r.as !== 'script')) } : {}) })),
-    block(SPECULATION_RULES_PATH, { 'Content-Type': 'application/speculationrules+json', 'Cache-Control': 'public, max-age=3600' }),
+    ...(preloads.length ? ['/trust/', '/es/trust/', '/it/trust/', '/stack/', '/es/stack/', '/it/stack/', '/changelog/'].map((p) => block(p, { Link: linkHeader(preloads.filter((r) => r.as !== 'script')) })) : []),
     block('/assets/dist/*', { 'Cache-Control': longCache }),
     block('/assets/fonts/*', { 'Cache-Control': 'public, max-age=2592000' }),
     block('/assets/img/*', { 'Cache-Control': 'public, max-age=604800' }),

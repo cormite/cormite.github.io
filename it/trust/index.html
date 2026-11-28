@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[rel~=nofollow], [download]"}}]},"eagerness":"moderate"}]}</script>
 <title>Fiducia e sicurezza | Carlos Fernández San Millán</title>
 <meta name="description" content="Come questo sito protegge chi lo visita, come arrivano le modifiche e come viene monitorato. Scritto perché tu possa verificarlo.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -30,8 +31,8 @@
 <p>Non viene inviato nulla a nessuno finché non scegli tu. Google Analytics 4 si carica solo se accetti, in Consent Mode con ogni tipo di archiviazione negato per impostazione predefinita e con le funzioni di pubblicità e profilazione disattivate. Puoi cambiare idea in qualsiasi momento dal pulsante privacy nel piè di pagina.</p>
 <p>Il sito non imposta cookie propri. La tua scelta (e la tua lingua) restano nel tuo browser, sul tuo dispositivo.</p></section>
 <section class="doc-section" aria-labelledby="doc-s1"><h2 id="doc-s1">Protezione nel tuo browser</h2>
-<p>Ogni pagina viene servita con una Content Security Policy rigorosa. Vieta script inline ed eval, limita tutto a questo sito (più i server di analytics di Google, solo dopo il consenso), impedisce l’inserimento in altre pagine e trasforma le richieste non sicure in sicure. HTTPS è obbligatorio per un anno (HSTS), la Permissions Policy disattiva fotocamera, microfono, posizione e altri sensori e una opener policy isola la pagina dalle altre finestre.</p>
-<p>Puoi vedere tutto negli strumenti per sviluppatori del tuo browser, nella scheda Rete.</p></section>
+<p>Ogni pagina contiene una Content Security Policy rigorosa. Vieta script inline ed eval, limita tutto a questo sito (più i server di analytics di Google, solo dopo il consenso) e trasforma le richieste non sicure in sicure. Il sito risponde solo in HTTPS: un indirizzo http viene reindirizzato.</p>
+<p>Puoi leggere la policy nel sorgente della pagina, dagli strumenti per sviluppatori del tuo browser.</p></section>
 <section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">Dominio ed e-mail</h2>
 <p>DNSSEC è attivo sul dominio. Gli indirizzi e-mail di questo dominio ricevono e inoltrano soltanto: SPF e DMARC sono impostati per rifiutare qualsiasi messaggio inviato a nome del dominio che non sia autorizzato.</p>
 <p>Le segnalazioni di sicurezza vanno a <a href="mailto:security@carlosfernandezsanmillan.com">security@carlosfernandezsanmillan.com</a>. Il file di contatto leggibile dalle macchine (RFC 9116) si trova in <a href="/.well-known/security.txt">/.well-known/security.txt</a> e viene rinnovato a ogni pubblicazione.</p></section>
@@ -41,7 +42,7 @@
 <section class="doc-section" aria-labelledby="doc-s4"><h2 id="doc-s4">La velocità è un requisito</h2>
 <p>Una prima visita ha un budget di 200 KB e 12 richieste, verificato dai test: una modifica che lo supera non viene pubblicata. «Come è andata questa pagina», nel piè di pagina della home, mostra quanto è costata la tua visita, misurato dal tuo browser.</p></section>
 <section class="doc-section" aria-labelledby="doc-s5"><h2 id="doc-s5">Monitoraggio</h2>
-<p>Ogni 30 minuti un controllo automatico verifica che il sito risponda, che le intestazioni di sicurezza siano presenti, che gli indirizzi vecchi e con www reindirizzino correttamente, che il certificato sia valido per almeno altre due settimane, che l’instradamento della posta funzioni e che il file di contatto per la sicurezza non sia scaduto. In caso di guasto parte un avviso.</p></section>
+<p>Ogni 30 minuti un controllo automatico verifica che il sito risponda, che la sua policy di sicurezza sia presente, che gli indirizzi vecchi e con www reindirizzino correttamente, che il certificato sia valido per almeno altre due settimane, che l’instradamento della posta funzioni e che il file di contatto per la sicurezza non sia scaduto. In caso di guasto parte un avviso.</p></section>
 <section class="doc-section" aria-labelledby="doc-s6"><h2 id="doc-s6">Open source</h2>
 <p>L’intero sito, test e processo di pubblicazione inclusi, è pubblico.</p>
 <p><a href="https://github.com/cormite/cormite.github.io" rel="noopener noreferrer">github.com/cormite/cormite.github.io</a></p></section>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[rel~=nofollow], [download]"}}]},"eagerness":"moderate"}]}</script>
 <title>Trust and security | Carlos Fernández San Millán</title>
 <meta name="description" content="How this site protects visitors, how changes reach it and how it is monitored. Written so you can check it.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -30,8 +31,8 @@
 <p>Nothing is sent to anyone until you choose. Google Analytics 4 loads only if you accept, in Consent Mode with every kind of storage denied by default and with advertising and profiling features switched off. You can change your mind at any time from the privacy button in the footer.</p>
 <p>The site sets no cookies of its own. Your choice (and your language) is kept in your browser, on your device.</p></section>
 <section class="doc-section" aria-labelledby="doc-s1"><h2 id="doc-s1">Protection in your browser</h2>
-<p>Every page is served with a strict Content Security Policy. It forbids inline scripts and eval, limits everything to this site (plus Google’s analytics hosts, used only after consent), blocks framing and upgrades insecure requests. HTTPS is enforced for a year (HSTS), the Permissions Policy switches off camera, microphone, location and other sensors, and an opener policy isolates the page from other windows.</p>
-<p>You can see all of it in your browser’s developer tools, in the Network tab.</p></section>
+<p>Every page carries a strict Content Security Policy inside the page itself. It forbids inline scripts and eval, limits everything to this site (plus Google’s analytics hosts, used only after consent) and turns insecure requests into secure ones. The site answers only over HTTPS: a plain http address is redirected.</p>
+<p>You can read the policy in the page source, from your browser’s developer tools.</p></section>
 <section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">Domain and email</h2>
 <p>DNSSEC is enabled on the domain. Mail addresses at this domain only receive and forward: SPF and DMARC are set to reject anything sent in the domain’s name that is not authorised.</p>
 <p>Security reports go to <a href="mailto:security@carlosfernandezsanmillan.com">security@carlosfernandezsanmillan.com</a>. The machine-readable contact file (RFC 9116) is at <a href="/.well-known/security.txt">/.well-known/security.txt</a> and is renewed with every release.</p></section>
@@ -41,7 +42,7 @@
 <section class="doc-section" aria-labelledby="doc-s4"><h2 id="doc-s4">Speed is a requirement</h2>
 <p>A first visit has a budget of 200 KB and 12 requests, enforced by tests: a change that goes over it does not get published. “How this page performed”, in the footer of the home page, shows what your own visit actually cost, measured by your browser.</p></section>
 <section class="doc-section" aria-labelledby="doc-s5"><h2 id="doc-s5">Monitoring</h2>
-<p>Every 30 minutes an automatic check confirms that the site answers, that its security headers are present, that the old and www addresses redirect correctly, that the certificate is valid for at least two more weeks, that mail routing is in place and that the security contact file has not expired. A failure sends an alert.</p></section>
+<p>Every 30 minutes an automatic check confirms that the site answers, that its security policy is in place, that the old and www addresses redirect correctly, that the certificate is valid for at least two more weeks, that mail routing is in place and that the security contact file has not expired. A failure sends an alert.</p></section>
 <section class="doc-section" aria-labelledby="doc-s6"><h2 id="doc-s6">Open source</h2>
 <p>The whole site, tests and release process included, is public.</p>
 <p><a href="https://github.com/cormite/cormite.github.io" rel="noopener noreferrer">github.com/cormite/cormite.github.io</a></p></section>

@@ -1,0 +1,56 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync, spawn } from 'node:child_process';
+import { test, expect } from 'playwright/test';
+
+// The post-deploy check must judge each host by what that host can do. GitHub Pages cannot send response headers, so
+// there the policy has to be in the page itself; Cloudflare Pages must send the real headers.
+// A stand-in for GitHub Pages: static files from the assembled site, no custom headers, text/plain for .txt, 404 otherwise.
+function githubPagesLike(dir) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+  return http.createServer((req, res) => {
+    let file = path.join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (file.endsWith(path.sep)) file = path.join(file, 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'max-age=600' });
+    res.end(fs.readFileSync(file));
+  });
+}
+
+const runVerify = (url, target) => new Promise((resolve) => {
+  const child = spawn(process.execPath, ['scripts/verify-live.mjs', url, '--target', target], { encoding: 'utf8' });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { out += d; });
+  child.on('close', (code) => resolve({ code, out }));
+});
+
+test('verify-live passes a GitHub Pages deployment on what it can check, and fails it as a Cloudflare one', async () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-live-'));
+  const out = path.join(parent, 'site');
+  try {
+    const assemble = spawnSync(process.execPath, ['scripts/assemble-site.mjs', '--out', out], { encoding: 'utf8' });
+    expect(assemble.status, assemble.stderr).toBe(0);
+    const server = githubPagesLike(out);
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const url = `http://127.0.0.1:${server.address().port}`;
+    try {
+      const asGithub = await runVerify(url, 'github-pages');
+      expect(asGithub.code, asGithub.out).toBe(0);
+      const asCloudflare = await runVerify(url, 'cloudflare');
+      expect(asCloudflare.code).toBe(1);
+      expect(asCloudflare.out).toMatch(/missing response header/);
+    } finally {
+      server.close();
+    }
+  } finally {
+    fs.rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test('verify-live refuses plain http except on this machine', async () => {
+  const run = spawnSync(process.execPath, ['scripts/verify-live.mjs', 'http://example.org', '--target', 'github-pages'], { encoding: 'utf8' });
+  expect(run.status).toBe(2);
+});

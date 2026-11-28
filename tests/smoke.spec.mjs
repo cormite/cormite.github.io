@@ -182,7 +182,7 @@ test.describe('privacy and security', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toContain('unsafe-eval');
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
-    const inline = await page.evaluate(() => [...document.scripts].filter((s) => !s.src && s.type !== 'application/ld+json').length);
+    const inline = await page.evaluate(() => [...document.scripts].filter((s) => !s.src && !['application/ld+json', 'speculationrules'].includes(s.type)).length);
     expect(inline).toBe(0);
   });
 });

@@ -213,9 +213,13 @@ function ensureMeta(document, attr, key, value) {
   node.setAttribute('content', value);
 }
 
+// Prerender the next page when the pointer rests on a link (Chromium; other browsers ignore it). The rules live in
+// assets/speculation-rules.json and travel inside each page, because GitHub Pages cannot send the header form.
+const SPECULATION_SCRIPT = `<script type="speculationrules">${JSON.stringify(JSON.parse(fs.readFileSync(path.join(rootDir, 'assets/speculation-rules.json'), 'utf8')))}</script>`;
+
 function injectPerformanceAndSecurity(document, prefix, bundles, content) {
   document.documentElement.setAttribute('data-prerendered', 'true');
-  addHead(document, `\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+  addHead(document, `\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n${SPECULATION_SCRIPT}`);
   ensureMeta(document, 'property', 'og:image:width', '1200');
   ensureMeta(document, 'property', 'og:image:height', '630');
   ensureMeta(document, 'property', 'og:image:type', 'image/jpeg');
@@ -290,6 +294,7 @@ function renderDocPage(siteContent, bundles, { lang, route, title, description, 
 <html lang="${lang}"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
+${SPECULATION_SCRIPT}
 <title>${htmlEscape(fullTitle)}</title>
 <meta name="description" content="${htmlEscape(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
