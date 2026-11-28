@@ -188,3 +188,30 @@ for (const { path: pagePath, lang } of PAGES) {
     for (const key of Object.keys(facts)) expect(facts[key], key).not.toMatch(t.wrong);
   });
 }
+
+// The achievement figures were all reached in the current role since January 2023; the page must say so.
+const SCOPE = {
+  en: { since: /since January 2023/, analysis: /contract analysis and process optimi[sz]ation/, remote: /remotely/, relocate: /relocating/ },
+  es: { since: /desde enero de 2023/, analysis: /análisis de contratos y la optimización de procesos/, remote: /en remoto/, relocate: /traslado/ },
+  it: { since: /da gennaio 2023/, analysis: /analisi dei contratti e ottimizzazione dei processi/, remote: /da remoto/, relocate: /trasferimento/ }
+};
+const MONTHS = { jan: 0, ene: 0, gen: 0, feb: 1, mar: 2, apr: 3, abr: 3, may: 4, mag: 4, jun: 5, giu: 5, jul: 6, lug: 6, aug: 7, ago: 7, sep: 8, set: 8, oct: 9, ott: 9, nov: 10, dec: 11, dic: 11 };
+for (const { path: pagePath, lang } of PAGES) {
+  test(`figures, dates and availability read correctly on ${pagePath}`, async ({ page }) => {
+    const s = SCOPE[lang];
+    await page.goto(pagePath);
+    const subtitle = await page.locator('#achievements p').first().textContent();
+    expect(subtitle).toMatch(s.since);
+    expect(subtitle).toContain(TITLES[lang].head);
+    expect(await page.locator('#achievements-grid').textContent()).toMatch(s.analysis);
+    const footer = await page.locator('#footer-opportunity').textContent();
+    expect(footer).toMatch(s.remote);
+    expect(footer).toMatch(s.relocate);
+
+    // No two roles share a month: each one starts after the previous one ended.
+    const periods = await page.locator('#experience-timeline li p.text-sm').allTextContents();
+    const month = (text) => { const [m, y] = text.trim().split(/\s+/); return Number(y) * 12 + MONTHS[m.slice(0, 3).toLowerCase()]; };
+    const spans = periods.map((p) => p.split('|')[0].split(/\s[-–]\s/)).map(([from, to]) => ({ from: month(from), to: /\d{4}/.test(to) ? month(to) : Infinity }));
+    for (let i = 1; i < spans.length; i += 1) expect(spans[i].to, periods[i]).toBeLessThan(spans[i - 1].from);
+  });
+}

@@ -152,11 +152,13 @@ test.describe('hero badges', () => {
 test.describe('search snippets', () => {
   const seen = new Set();
   for (const path of PAGES) {
-    test(`title is at most 60 and description 110-160 characters on ${path}`, async ({ page }) => {
+    // Titles carry the full name and the full role ("Responsable de TIC y CIO en funciones" is 37 characters on its own),
+    // a deliberate choice over Google's ~60-character display: at worst the last word shows as an ellipsis.
+    test(`title is at most 70 and description 110-160 characters on ${path}`, async ({ page }) => {
       await page.goto(path);
       const title = await page.title();
       const desc = await page.locator('meta[name="description"]').getAttribute('content');
-      expect(title.length, title).toBeLessThanOrEqual(60);
+      expect(title.length, title).toBeLessThanOrEqual(70);
       expect(desc.length, desc).toBeGreaterThanOrEqual(110);
       expect(desc.length, desc).toBeLessThanOrEqual(160);
       expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe(title);
