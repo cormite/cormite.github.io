@@ -158,3 +158,33 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
     }
   });
 }
+
+// One title, said the same way everywhere a page states it: Head of ICT and Acting CIO, in the page language.
+const TITLES = {
+  en: { head: 'Head of ICT', acting: 'Acting CIO', full: 'Head of ICT & Acting CIO', wrong: /Head of IT\b/ },
+  es: { head: 'Responsable de TIC', acting: 'CIO en funciones', full: 'Responsable de TIC y CIO en funciones', wrong: /Responsable de TI\b|CIO interino/ },
+  it: { head: 'Responsabile ICT', acting: 'CIO ad interim', full: 'Responsabile ICT e CIO ad interim', wrong: /Responsabile IT\b|CIO a\.i\./ }
+};
+for (const { path: pagePath, lang } of PAGES) {
+  test(`the title is "${TITLES[lang].full}" everywhere on ${pagePath}`, async ({ page }) => {
+    const t = TITLES[lang];
+    await page.goto(pagePath);
+    const facts = await page.evaluate(() => {
+      const meta = (sel) => document.querySelector(sel)?.getAttribute('content') || '';
+      const ld = JSON.parse(document.getElementById('structured-data').textContent);
+      return {
+        title: document.title,
+        description: meta('meta[name="description"]'),
+        og: meta('meta[property="og:description"]'),
+        hero: document.getElementById('hero-title').textContent,
+        badges: document.getElementById('hero-badge-list').textContent,
+        jobTitle: ld.find((x) => x['@type'] === 'Person').jobTitle,
+        body: document.body.innerText
+      };
+    });
+    for (const key of ['title', 'description', 'og', 'hero', 'jobTitle']) expect(facts[key], key).toContain(t.full);
+    expect(facts.badges).toContain(t.head);
+    expect(facts.badges).toContain(t.acting);
+    for (const key of Object.keys(facts)) expect(facts[key], key).not.toMatch(t.wrong);
+  });
+}

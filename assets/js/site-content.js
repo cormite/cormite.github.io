@@ -57,17 +57,25 @@ const SOCIAL_LINKS = Object.freeze([
   Object.freeze({ href: SITE_ORIGIN, iconClass: 'fas fa-globe text-xl', key: 'website' })
 ]);
 
+// The role, decided once per language. Every place a page states the title (page title, description, hero, badges,
+// structured data) is built from these words, so they cannot drift apart again.
+const ROLE = Object.freeze({
+  en: Object.freeze({ head: 'Head of ICT', acting: 'Acting CIO', full: 'Head of ICT & Acting CIO' }),
+  es: Object.freeze({ head: 'Responsable de TIC', acting: 'CIO en funciones', full: 'Responsable de TIC y CIO en funciones' }),
+  it: Object.freeze({ head: 'Responsabile ICT', acting: 'CIO ad interim', full: 'Responsabile ICT e CIO ad interim' })
+});
+
 const I18N = Object.freeze({
   en: Object.freeze({
     locale: 'en-US',
     meta: Object.freeze({
-      title: 'Carlos Fernández San Millán | Head of ICT & Acting CIO',
-      description: 'Carlos Fernández San Millán, Head of ICT & Acting CIO. Technology executive in digital transformation, research computing, cybersecurity and board advisory.',
+      title: `Carlos Fernández San Millán | ${ROLE.en.full}`,
+      description: `Carlos Fernández San Millán, ${ROLE.en.full}. Technology executive in digital transformation, research computing, cybersecurity and board advisory.`,
       keywords: 'Head of ICT, Acting CIO, IT Strategy, Digital Transformation, Cybersecurity, Research Computing, Board Advisory, Technology Executive'
     }),
     nav: Object.freeze({ home: 'Home', about: 'About', experience: 'Experience', achievements: 'Achievements', skills: 'Skills', contact: 'Contact' }),
     profile: Object.freeze({
-      title: 'Head of ICT & Acting CIO | Board Advisor',
+      title: `${ROLE.en.full} | Board Advisor`,
       socialPill: 'Technology Executive · Milan',
       availability: 'Available for Executive & Advisory Opportunities',
       location: 'Milan, Italy',
@@ -81,8 +89,8 @@ const I18N = Object.freeze({
       footerOpportunity: 'Open to on-prem and/or remote, Executive roles in Tech/Research Companies/Institutes',
       contactEmail: 'hello@carlosfernandezsanmillan.com',
       badges: Object.freeze({
-        actingCio: 'Acting CIO',
-        headOfIt: 'Head of IT',
+        actingCio: ROLE.en.acting,
+        headOfIct: ROLE.en.head,
         certifications: 'SMART, PRINCE2, ITILv4',
         continuity: 'Business continuity',
         infrastructure: 'Data Center<br>HPC<br>Hybrid-Cloud',
@@ -191,13 +199,13 @@ const I18N = Object.freeze({
   es: Object.freeze({
     locale: 'es-ES',
     meta: Object.freeze({
-      title: 'Carlos Fernández San Millán | Responsable TIC y CIO interino',
-      description: 'Carlos Fernández San Millán, CIO en funciones. Ejecutivo tecnológico en transformación digital, computación científica, ciberseguridad y asesoría de consejo.',
+      title: `Carlos Fernández San Millán | ${ROLE.es.full}`,
+      description: `Carlos Fernández San Millán, ${ROLE.es.full}. Transformación digital, computación científica, ciberseguridad y asesoría de consejo.`,
       keywords: 'Responsable de TIC, CIO en funciones, Estrategia TI, Transformación Digital, Ciberseguridad, Computación Científica, Asesoría de Consejo'
     }),
     nav: Object.freeze({ home: 'Inicio', about: 'Perfil', experience: 'Experiencia', achievements: 'Logros', skills: 'Capacidades', contact: 'Contacto' }),
     profile: Object.freeze({
-      title: 'Responsable de TIC y CIO en funciones | Board Advisor',
+      title: `${ROLE.es.full} | Board Advisor`,
       socialPill: 'Ejecutivo tecnológico · Milán',
       availability: 'Disponible para oportunidades ejecutivas y de asesoría',
       location: 'Milán, Italia',
@@ -211,8 +219,8 @@ const I18N = Object.freeze({
       footerOpportunity: 'Disponible para roles ejecutivos presenciales y/o remotos en empresas e institutos de tecnología e investigación',
       contactEmail: 'hello@carlosfernandezsanmillan.com',
       badges: Object.freeze({
-        actingCio: 'CIO en funciones',
-        headOfIt: 'Responsable de TI',
+        actingCio: ROLE.es.acting,
+        headOfIct: ROLE.es.head,
         certifications: 'SMART, PRINCE2, ITILv4',
         continuity: 'Continuidad de negocio',
         infrastructure: 'Centro de Datos<br>HPC<br>Cloud Híbrido',
@@ -321,13 +329,13 @@ const I18N = Object.freeze({
   it: Object.freeze({
     locale: 'it-IT',
     meta: Object.freeze({
-      title: 'Carlos Fernández San Millán | Responsabile ICT e CIO a.i.',
-      description: 'Carlos Fernández San Millán, CIO ad interim. Executive tecnologico in trasformazione digitale, calcolo scientifico, cybersecurity e board advisory.',
+      title: `Carlos Fernández San Millán | ${ROLE.it.full}`,
+      description: `Carlos Fernández San Millán, ${ROLE.it.full}. Trasformazione digitale, calcolo scientifico, cybersecurity e board advisory.`,
       keywords: 'Responsabile ICT, CIO ad interim, Strategia IT, Trasformazione Digitale, Cybersecurity, Calcolo Scientifico, Board Advisory'
     }),
     nav: Object.freeze({ home: 'Home', about: 'Profilo', experience: 'Esperienza', achievements: 'Risultati', skills: 'Competenze', contact: 'Contatti' }),
     profile: Object.freeze({
-      title: 'Responsabile ICT e CIO ad interim | Board Advisor',
+      title: `${ROLE.it.full} | Board Advisor`,
       socialPill: 'Executive tecnologico · Milano',
       availability: 'Disponibile per opportunità executive e advisory',
       location: 'Milano, Italia',
@@ -341,8 +349,8 @@ const I18N = Object.freeze({
       footerOpportunity: 'Disponibile per ruoli executive on-site e/o remote in aziende e istituti tech/research',
       contactEmail: 'hello@carlosfernandezsanmillan.com',
       badges: Object.freeze({
-        actingCio: 'CIO ad interim',
-        headOfIt: 'Responsabile IT',
+        actingCio: ROLE.it.acting,
+        headOfIct: ROLE.it.head,
         certifications: 'SMART, PRINCE2, ITILv4',
         continuity: 'Business continuity',
         infrastructure: 'Data Center<br>HPC<br>Hybrid Cloud',
