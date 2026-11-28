@@ -1,0 +1,97 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { test, expect } from 'playwright/test';
+import { copyProject } from './helpers/project-copy.mjs';
+
+// What a visitor sees must match what the content says, in every language, and never change after load.
+const PAGES = [
+  { path: '/', lang: 'en' },
+  { path: '/es/', lang: 'es' },
+  { path: '/it/', lang: 'it' }
+];
+const declineConsent = (page) => page.addInitScript(() => localStorage.setItem('cormite-consent-v1', 'denied'));
+
+for (const { path: pagePath } of PAGES) {
+  test(`the Contact link stands out as the call to action on ${pagePath}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await declineConsent(page);
+    await page.goto(pagePath);
+    const looks = (selector) => page.locator(selector).evaluate((a) => getComputedStyle(a).backgroundColor);
+    const contact = await looks('#nav-links-desktop a[href$="#contact"]');
+    const home = await looks('#nav-links-desktop a[href$="#home"]');
+    expect(contact).not.toBe(home);
+    expect(contact).not.toBe('rgba(0, 0, 0, 0)');
+  });
+}
+
+test('experience timeline: titles face the centre line on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await declineConsent(page);
+  await page.goto('/');
+  const panes = await page.evaluate(() => [...document.querySelectorAll('#experience-timeline h3')].slice(0, 4).map((h3) => {
+    const pane = h3.parentElement;
+    const style = getComputedStyle(pane);
+    return { align: style.textAlign, left: style.paddingLeft, right: style.paddingRight, nested: getComputedStyle(pane.parentElement).paddingRight };
+  }));
+  expect(panes.length).toBe(4);
+  // First item sits left of the line (text right-aligned towards it), the second right of it (left-aligned), and so on.
+  // 'start' is the computed value of an unset text-align, which is left in a left-to-right page.
+  expect(panes.map((p) => (p.align === 'start' ? 'left' : p.align))).toEqual(['right', 'left', 'right', 'left']);
+  for (const pane of panes) expect(pane.nested, 'no doubled padding from a wrapper').toBe('0px');
+});
+
+test('closed mobile menu cannot be reached with the Tab key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await declineConsent(page);
+  await page.goto('/es/');
+  const insideDrawer = [];
+  for (let i = 0; i < 25; i += 1) {
+    await page.keyboard.press('Tab');
+    insideDrawer.push(await page.evaluate(() => Boolean(document.activeElement?.closest('#mobile-menu'))));
+  }
+  expect(insideDrawer.filter(Boolean)).toEqual([]);
+});
+
+test('a ?lang parameter cannot mix languages on a pre-rendered page', async ({ page }) => {
+  await page.goto('/?lang=it');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const banner = await page.locator('#consent-banner').textContent();
+  const englishBanner = await (async () => {
+    const other = await page.context().newPage();
+    await other.goto('/');
+    const text = await other.locator('#consent-banner').textContent();
+    await other.close();
+    return text;
+  })();
+  expect(banner).toBe(englishBanner);
+  await expect(page.locator('a[href$=".vcf"]').first()).toHaveAttribute('href', /-en\.vcf$/);
+});
+
+test('a failure while enhancing the page leaves the pre-rendered language intact', async ({ page }) => {
+  await declineConsent(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, '__SITE_PALETTE', { configurable: true, get: () => ({ init() { throw new Error('injected'); } }), set() {} });
+  });
+  await page.goto('/es/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/es\/$/);
+  await expect(page.locator('#hero-download-button')).toHaveAttribute('href', /-es\.pdf$/);
+});
+
+test('JSON-LD dateModified is the pinned build date on every page', () => {
+  const copy = copyProject();
+  try {
+    const date = '2026-10-15T08:00:00.000Z';
+    const run = spawnSync(process.execPath, ['scripts/build-static-pages.mjs'], { cwd: copy.dir, encoding: 'utf8', env: { ...process.env, SOURCE_DATE: date } });
+    expect(run.status, run.stderr).toBe(0);
+    for (const file of ['index.html', 'es/index.html', 'it/index.html']) {
+      const html = fs.readFileSync(path.join(copy.dir, file), 'utf8');
+      const dates = [...html.matchAll(/"dateModified":"([^"]+)"/g)].map((m) => m[1]);
+      expect(dates.length, file).toBeGreaterThan(0);
+      for (const found of dates) expect(found, file).toBe(date);
+    }
+  } finally {
+    fs.rmSync(copy.parent, { recursive: true, force: true });
+  }
+});

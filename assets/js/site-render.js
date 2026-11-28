@@ -39,6 +39,13 @@
   let currentLanguage = DEFAULT_LANG;
   let closeMobileMenuRef = null;
 
+  // One build date for every stamp on a page (JSON-LD, footer). The build sets it; a missing value is a build error.
+  function buildDate() {
+    const iso = global.__SITE_BUILD_DATE;
+    if (!iso) throw new Error('__SITE_BUILD_DATE is not set: pages are rendered by scripts/build-static-pages.mjs');
+    return new Date(iso);
+  }
+
   function getCurrentLanguage() {
     return currentLanguage;
   }
@@ -57,8 +64,10 @@
     }
   }
 
-  function getSelectedCvFile() {
-    return CV_FILES[currentLanguage] || CV_FILES[DEFAULT_LANG];
+  // Pages live at / and /<lang>/, so a language page reaches the root files one level up.
+  function getCvHref() {
+    const prefix = currentLanguage === DEFAULT_LANG ? '' : '../';
+    return prefix + (CV_FILES[currentLanguage] || CV_FILES[DEFAULT_LANG]);
   }
 
   function getCurrentBadgeLabel(content) {
@@ -70,7 +79,10 @@
     return `/${lang}/`;
   }
 
+  // A pre-rendered page already is one language: <html lang> decides, never the URL.
   function detectLanguage() {
+    const root = global.document && global.document.documentElement;
+    if (root && root.getAttribute('data-prerendered') === 'true' && LANGS.includes(root.lang)) return root.lang;
     const url = new URL(global.location.href);
     const pathMatch = url.pathname.match(/^\/(es|it)(?:\/|$)/i);
     if (pathMatch) return pathMatch[1].toLowerCase();
@@ -145,7 +157,7 @@ function buildStructuredData(content) {
   const knowsLanguage = LANGS.map((lang) => I18N[lang]?.locale || lang);
   const knowsAbout = collectKnowsAbout(content);
   const languageUrl = getLanguageUrl(currentLanguage);
-  const nowIso = new Date().toISOString();
+  const nowIso = buildDate().toISOString();
   const personId = `${SITE_CONFIG.siteUrl}/#person`;
   const websiteId = `${SITE_CONFIG.siteUrl}/#website`;
   const profileId = `${languageUrl}#profile`;
@@ -291,7 +303,7 @@ function applyDocumentMetadata(content) {
 
     const renderLinks = (mobile) => NAV_ITEMS.map((item) => {
       const text = content.nav[item.key];
-      const className = item.primary
+      const className = item.cta
         ? (mobile ? CLASSNAMES.mobileNavCta : CLASSNAMES.desktopNavCta)
         : (mobile ? CLASSNAMES.mobileNavItem : CLASSNAMES.desktopNavItem);
       return `<a href="${item.href}" class="${className}">${text}</a>`;
@@ -398,7 +410,7 @@ function applyDocumentMetadata(content) {
   function renderStaticText(content) {
     const text = content.staticText;
     const ui = text.ui;
-    const selectedCvFile = getSelectedCvFile();
+    const selectedCvFile = getCvHref();
 
     setText('skip-link', ui.skipLink);
     setAttr('navbar', 'aria-label', ui.primaryNavLabel);
@@ -468,12 +480,10 @@ function applyDocumentMetadata(content) {
       const currentBadge = item.current ? getCurrentBadgeLabel(content) : '';
 
       const headerBlock = [
-        '<div class="lg:text-right lg:pr-12 mb-4 lg:mb-0">',
         item.current ? `<div class="inline-block bg-accent text-white px-4 py-1 rounded-full text-sm font-semibold mb-2">${currentBadge}</div>` : '',
         `<h3 class="text-2xl font-bold text-primary">${item.role}</h3>`,
         `<p class="${item.current ? 'text-accent' : 'text-secondary'} font-semibold">${item.org}</p>`,
-        `<p class="text-soft-text text-sm">${item.period}</p>`,
-        '</div>'
+        `<p class="text-soft-text text-sm">${item.period}</p>`
       ].join('');
 
       const contentBlock = item.bullets
@@ -552,9 +562,9 @@ function applyDocumentMetadata(content) {
     const yearNode = byId('current-year');
     if (!dateNode || !yearNode) return;
 
-    const now = new Date();
-    dateNode.textContent = now.toLocaleDateString(locale || 'en-US', { month: 'short', year: 'numeric' });
-    yearNode.textContent = String(now.getFullYear());
+    const built = buildDate();
+    dateNode.textContent = built.toLocaleDateString(locale || 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    yearNode.textContent = String(built.getUTCFullYear());
   }
 
   function renderAll() {
@@ -580,7 +590,6 @@ function applyDocumentMetadata(content) {
     getCurrentLanguage,
     setCurrentLanguage,
     registerMobileMenuCloser,
-    renderAll,
-    getSelectedCvFile
+    renderAll
   });
 }(globalThis));

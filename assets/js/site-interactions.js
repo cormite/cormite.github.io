@@ -129,11 +129,14 @@
     const closeMenu = (focusTrigger = true) => {
       mobileMenu.classList.remove('open');
       mobileMenu.setAttribute('aria-hidden', 'true');
+      // A closed drawer is only moved off screen; inert takes it out of the Tab order and the accessibility tree.
+      mobileMenu.inert = true;
       mobileMenuBtn.setAttribute('aria-expanded', 'false');
       if (focusTrigger) mobileMenuBtn.focus();
     };
 
     const openMenu = () => {
+      mobileMenu.inert = false;
       mobileMenu.classList.add('open');
       mobileMenu.setAttribute('aria-hidden', 'false');
       mobileMenuBtn.setAttribute('aria-expanded', 'true');

@@ -906,21 +906,12 @@ function buildPage(siteContent, lang, bundles) {
   // Single source of truth for page content: run the SAME renderer the browser used to run
   // (assets/js/site-render.js) at build time, so pre-rendered HTML is identical to what visitors
   // always saw, and the browser no longer has to re-render on load.
+  dom.window.__SITE_BUILD_DATE = BUILD_DATE.toISOString();
   ['site-content', 'site-utils', 'site-icons', 'site-dom', 'site-render'].forEach((name) => {
     dom.window.eval(fs.readFileSync(path.join(rootDir, 'assets/js', `${name}.js`), 'utf8'));
   });
   dom.window.__SITE_RENDER.setCurrentLanguage(lang);
   dom.window.__SITE_RENDER.renderAll();
-
-  // The browser-side renderer writes bare CV file names, which 404 on /es/ and /it/ (a bug that
-  // existed in production). Re-apply the correct, language-prefixed paths.
-  ['hero-download-button', 'about-download-button'].forEach((id) => {
-    setHref(dom.window.document, id, `${relativePrefix(lang)}carlos-fernandez-san-millan-${lang}.pdf`);
-  });
-
-  const footer = footerDate(siteContent.I18N[lang]);
-  setText(dom.window.document, 'current-date', footer.date);
-  setText(dom.window.document, 'current-year', footer.year);
 
   // Convert legacy <i class="fas ..."> icons to inline SVG now, so the browser never has to.
   dom.window.__SITE_ICONS.upgradeLegacyIcons();

@@ -67,7 +67,7 @@
 
     <!-- Mobile menu: deliberately OUTSIDE the nav. The nav gets backdrop-filter when scrolled, and a filter makes
          position:fixed descendants size to the nav bar instead of the screen (the drawer collapsed to an 80px strip). -->
-        <div id="mobile-menu" role="dialog" aria-modal="true" aria-hidden="true" class="mobile-menu fixed top-0 right-0 h-full w-64 bg-primary shadow-2xl xl:hidden z-50" aria-label="Mobile navigation">
+        <div id="mobile-menu" role="dialog" aria-modal="true" aria-hidden="true" inert class="mobile-menu fixed top-0 right-0 h-full w-64 bg-primary shadow-2xl xl:hidden z-50" aria-label="Mobile navigation">
             <div class="p-6">
                 <button id="close-menu" type="button" class="absolute top-4 right-4 text-white hover:text-accent" aria-label="Close navigation menu">
                     <i class="fas fa-times text-2xl" aria-hidden="true"></i>
