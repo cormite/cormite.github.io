@@ -142,3 +142,19 @@ test('a second send keeps its confirmation for the full five seconds', async ({ 
   await page.clock.runFor(3500);
   await expect(status).toHaveClass(/hidden/);
 });
+
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  test(`before consent, the banner leaves the hero buttons visible at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    for (const { path: pagePath } of PAGES) {
+      await page.goto(pagePath);
+      const banner = await page.locator('#consent-banner').boundingBox();
+      expect(banner, 'banner shown before a choice').not.toBeNull();
+      for (const id of ['#hero-contact-button', '#hero-download-button']) {
+        const box = await page.locator(id).boundingBox();
+        if (box.y >= size.height) continue; // below the fold anyway: the banner hides nothing the visitor could see
+        expect(box.y + box.height, `${pagePath} ${id} ends above the banner`).toBeLessThanOrEqual(banner.y);
+      }
+    }
+  });
+}
