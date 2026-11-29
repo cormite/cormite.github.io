@@ -11,12 +11,12 @@
   const content = global.__SITE_CONTENT || {};
   const render = global.__SITE_RENDER || {};
   const dom = global.__SITE_DOM || {};
-  const { I18N, DEFAULT_LANG } = content;
+  const { I18N, DEFAULT_LANG, SITE_CONFIG } = content;
   const { byId } = dom;
 
-  if (!I18N || !byId || !render.getCurrentLanguage) throw new Error('site-colophon.js requires site-content.js, site-render.js and site-dom.js');
+  if (!I18N || !SITE_CONFIG || !byId || !render.getCurrentLanguage) throw new Error('site-colophon.js requires site-content.js, site-render.js and site-dom.js');
 
-  const BUDGET = Object.freeze({ bytes: 200 * 1024, requests: 12 });
+  const BUDGET = Object.freeze({ bytes: SITE_CONFIG.performanceBudget.kb * 1024, requests: SITE_CONFIG.performanceBudget.requests });
   // Requests that depend on the browser or the host, not on the page: icon, web manifest, speculation rules and the host's own
   // scripts (/cdn-cgi/). They are listed apart so the budget compares like with like (tests/colophon.spec.mjs keeps this in sync).
   const EXTRAS = /\/(favicon\.ico|site\.webmanifest|assets\/speculation-rules\.json)$|\/cdn-cgi\//;

@@ -20,23 +20,6 @@ const rootDir = path.resolve(scriptDir, '..');
 const templatePath = path.join(rootDir, 'scripts', 'page-template.html');
 const contentPath = path.join(rootDir, 'assets/js/site-content.js');
 
-const HERO_BADGE_LAYOUT = [
-  { key: 'actingCio', icon: 'fa-shield-alt', iconClass: 'text-accent', itemClass: 'hero-badge absolute -top-2 -left-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '0s' },
-  { key: 'headOfIt', icon: 'fa-award', iconClass: 'text-accent', itemClass: 'hero-badge absolute -top-2 -right-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '0.5s' },
-  { key: 'certifications', icon: 'fa-crown', iconClass: 'text-accent', itemClass: 'hero-badge absolute top-24 -left-20 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '1s' },
-  { key: 'continuity', icon: 'fa-cloud', iconClass: 'text-accent', itemClass: 'hero-badge absolute top-24 -right-20 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '1.5s' },
-  { key: 'infrastructure', icon: 'fa-server', iconClass: 'text-accent', itemClass: 'hero-badge absolute bottom-20 -left-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '2s' },
-  { key: 'security', icon: 'fa-lock', iconClass: 'text-accent', itemClass: 'hero-badge absolute bottom-20 -right-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '2.5s' },
-  { key: 'years', icon: 'fa-star', iconClass: 'text-white', itemClass: 'hero-badge absolute -bottom-4 left-1/2 transform -translate-x-1/2 bg-accent text-white rounded-full px-6 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold', delay: '3s', textId: 'hero-years' }
-];
-
-const ABOUT_FEATURE_LAYOUT = [
-  { key: 'dataCenters', icon: 'fa-server' },
-  { key: 'cybersecurity', icon: 'fa-shield-alt' },
-  { key: 'cloud', icon: 'fa-cloud' },
-  { key: 'leadership', icon: 'fa-users-cog' }
-];
-
 function loadSiteContent() {
   const sandbox = { globalThis: {} };
   sandbox.global = sandbox.globalThis;
@@ -67,187 +50,6 @@ function currentBadgeLabel(content) {
   return content.staticText.ui.currentBadgeLabel;
 }
 
-function collectKnowsAbout(content) {
-  const topics = new Set(content.competencies);
-  content.skillGroups.forEach((group) => {
-    topics.add(group.title);
-    group.items.forEach((item) => topics.add(item));
-  });
-  return Array.from(topics);
-}
-
-function buildStructuredData(siteContent, lang, content) {
-  const { SITE_CONFIG, SOCIAL_LINKS, LANGS, I18N } = siteContent;
-  const sameAs = SOCIAL_LINKS.map((item) => item.href);
-  const knowsLanguage = LANGS.map((entry) => I18N[entry]?.locale || entry);
-  const knowsAbout = collectKnowsAbout(content);
-  const url = canonicalUrl(SITE_CONFIG, lang);
-  const websiteId = `${SITE_CONFIG.siteUrl}/#website`;
-  const personId = `${SITE_CONFIG.siteUrl}/#person`;
-  const profileId = `${url}#profile`;
-  const orgHumanTechnopoleId = `${SITE_CONFIG.siteUrl}/#human-technopole`;
-  const orgEmblId = `${SITE_CONFIG.siteUrl}/#embl`;
-  const currentRole = content.experienceTimeline[0];
-
-  return [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': websiteId,
-      name: SITE_CONFIG.siteName,
-      url: `${SITE_CONFIG.siteUrl}/`,
-      inLanguage: content.locale,
-      description: content.meta.description
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'ProfilePage',
-      '@id': profileId,
-      url,
-      name: content.meta.title,
-      isPartOf: { '@id': websiteId },
-      about: { '@id': personId },
-      mainEntity: { '@id': personId },
-      primaryImageOfPage: SITE_CONFIG.portraitImage,
-      inLanguage: content.locale,
-      dateModified: BUILD_DATE.toISOString(),
-      description: content.meta.description
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      '@id': personId,
-      name: SITE_CONFIG.siteName,
-      givenName: 'Carlos',
-      familyName: 'Fernández San Millán',
-      url,
-      image: SITE_CONFIG.portraitImage,
-      jobTitle: content.profile.title,
-      description: content.meta.description,
-      email: `mailto:${content.profile.contactEmail}`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: content.profile.location
-      },
-      worksFor: { '@id': orgHumanTechnopoleId },
-      alumniOf: [{ '@id': orgEmblId }],
-      knowsLanguage,
-      knowsAbout,
-      sameAs,
-      mainEntityOfPage: { '@id': profileId }
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      '@id': orgHumanTechnopoleId,
-      name: currentRole?.org || 'Human Technopole'
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      '@id': orgEmblId,
-      name: 'European Molecular Biology Laboratory (EMBL)'
-    }
-  ];
-}
-
-function renderNavLinks(siteContent, lang, content, mobile = false) {
-  return siteContent.NAV_ITEMS.map((item) => {
-    const text = content.nav[item.key];
-    const className = item.cta
-      ? (mobile ? 'block text-accent py-2 text-xl font-bold' : 'bg-accent hover:bg-accent-light text-white px-6 py-2.5 rounded-full text-base font-semibold transition-all transform hover:scale-105')
-      : (mobile ? 'block text-white hover:text-accent py-2 text-xl font-semibold' : 'text-white hover:text-accent px-3 py-2 rounded-md text-base font-semibold transition-colors');
-    return `<a href="${pathForLanguage(lang)}#${item.key}" class="${className}">${text}</a>`;
-  }).join('');
-}
-
-function renderLanguageLinks(siteContent, currentLang, mobile = false, label = 'Language switcher') {
-  const wrapperClass = mobile ? 'pt-6 mt-6 border-t border-white/10 flex gap-2' : 'ml-6 flex gap-2';
-  const links = siteContent.LANGS.map((lang) => {
-    const isActive = lang === currentLang;
-    const className = [
-      'lang-btn px-3 py-1 rounded-full text-xs font-semibold transition-colors border',
-      isActive
-        ? 'bg-accent text-white border-accent'
-        : 'bg-transparent text-white/80 border-white/20 hover:text-white hover:border-accent'
-    ].join(' ');
-    const ariaCurrent = isActive ? ' aria-current="true"' : '';
-    return `<a href="${pathForLanguage(lang)}" class="${className}" data-lang="${lang}"${ariaCurrent}>${lang.toUpperCase()}</a>`;
-  }).join('');
-  return `<div class="${wrapperClass}" role="group" aria-label="${label}">${links}</div>`;
-}
-
-function renderSocialLinks(siteContent, content, hero = true) {
-  const className = hero
-    ? 'w-12 h-12 rounded-full bg-white/10 hover:bg-accent flex items-center justify-center text-white transition-all transform hover:scale-110'
-    : 'w-12 h-12 rounded-full bg-primary hover:bg-accent flex items-center justify-center text-white transition-all transform hover:scale-110';
-
-  return siteContent.SOCIAL_LINKS.map((item) => {
-    const label = content.staticText.ui.socialLinkLabels[item.key] || item.key;
-    return `<a href="${item.href}" target="_blank" rel="noopener noreferrer me" aria-label="${label}" class="${className}"><i class="${item.iconClass}" aria-hidden="true"></i></a>`;
-  }).join('');
-}
-
-function renderHeroBadges(content) {
-  return HERO_BADGE_LAYOUT.map((item) => {
-    const textId = item.textId ? ` id="${item.textId}"` : '';
-    return `<li class="${item.itemClass}" style="animation-delay: ${item.delay};"><span class="flex items-center gap-2">${iconMarkup(item.icon, item.iconClass)}<span${textId} class="${item.textClass}">${content.profile.badges[item.key] || ''}</span></span></li>`;
-  }).join('');
-}
-
-function renderAboutFeatures(content) {
-  return ABOUT_FEATURE_LAYOUT.map((item) => {
-    const feature = content.profile.features[item.key];
-    if (!feature) return '';
-    return `<li class="profile-feature-item flex items-start"><div class="profile-feature-icon">${iconMarkup(item.icon, 'text-accent text-xl')}</div><div><h3 class="font-bold text-primary text-lg">${feature.title}</h3><p class="text-sm text-soft-text">${feature.subtitle}</p></div></li>`;
-  }).join('');
-}
-
-function renderExperienceTimeline(content) {
-  return content.experienceTimeline.map((item, index) => {
-    const isRight = index % 2 === 1;
-    const delay = Math.min(index * 100, 400);
-    const headerAlignmentClass = isRight ? '' : 'lg:text-right';
-    const headerSpacingClass = isRight ? 'lg:pl-12' : 'lg:pr-12';
-    const summaryAlignmentClass = isRight ? 'lg:text-right' : '';
-    const summarySpacingClass = isRight ? 'lg:pr-12' : 'lg:pl-12';
-    const borderClass = item.current ? 'border-l-4 border-accent' : (isRight ? 'border-l-4 border-secondary lg:border-l-0 lg:border-r-4' : 'border-l-4 border-secondary');
-    const dotClass = item.current ? 'bg-accent' : 'bg-secondary';
-    const currentBadge = item.current ? `<div class="inline-block bg-accent text-white px-4 py-1 rounded-full text-sm font-semibold mb-2">${currentBadgeLabel(content)}</div>` : '';
-    const summaryContent = item.bullets
-      ? `<div class="bg-light-bg p-6 rounded-2xl hover-card border-l-4 border-accent"><ul class="space-y-2 text-soft-text">${item.bullets.map((bullet) => `<li class="flex items-start">${iconMarkup('fa-check', 'text-accent mt-1 mr-2 flex-shrink-0')}<span>${bullet}</span></li>`).join('')}</ul></div>`
-      : `<div class="bg-light-bg p-6 rounded-2xl hover-card ${borderClass}"><p class="text-soft-text">${item.summary}</p></div>`;
-    const headerContent = `${currentBadge}<h3 class="text-2xl font-bold text-primary">${item.role}</h3><p class="${item.current ? 'text-accent' : 'text-secondary'} font-semibold">${item.org}</p><p class="text-soft-text text-sm">${item.period}</p>`;
-
-    // Source order is always title -> description; `lg:order-*` swaps the sides on desktop.
-    const headerPane = `<div class="${headerAlignmentClass} ${headerSpacingClass} mb-4 lg:mb-0${isRight ? ' lg:order-2' : ''}">${headerContent}</div>`;
-    const contentPane = `<div class="${summaryAlignmentClass} ${summarySpacingClass}${isRight ? ' lg:order-1' : ''}">${summaryContent}</div>`;
-
-    return `<li class="relative lg:grid lg:grid-cols-2 lg:gap-8 items-center" data-aos="fade-up"${delay ? ` data-aos-delay="${delay}"` : ''}>${headerPane}${contentPane}<div class="hidden lg:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 ${dotClass} rounded-full border-4 border-white shadow-lg"></div></li>`;
-  }).join('');
-}
-
-function renderAchievements(content) {
-  return content.achievements.map((item) => {
-    const delayAttr = item.delay ? ` data-aos-delay="${item.delay}"` : '';
-    const iconName = item.iconClass.split(/\s+/).find((token) => token.startsWith('fa-')) || 'fa-star';
-    return `<li class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover-card group" data-aos="fade-up"${delayAttr}><div class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-6 group-hover:bg-accent transition-colors">${iconMarkup(iconName, 'text-2xl text-accent group-hover:text-white transition-colors')}</div><h3 class="text-xl font-bold text-white mb-3">${item.title}</h3><p class="text-white/70 leading-relaxed">${item.descriptionHtml}</p></li>`;
-  }).join('');
-}
-
-function renderSkills(content) {
-  return content.skillGroups.map((group) => {
-    const delayAttr = group.delay ? ` data-aos-delay="${group.delay}"` : '';
-    const iconName = group.iconClass.split(/\s+/).find((token) => token.startsWith('fa-')) || 'fa-star';
-    const itemsHtml = group.items.map((item) => `<li class="flex items-center text-soft-text">${iconMarkup('fa-check-circle', 'text-accent mr-3')}${item}</li>`).join('');
-    return `<li class="bg-white rounded-2xl p-8 shadow-lg hover-card" data-aos="fade-up"${delayAttr}><div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">${iconMarkup(iconName, 'text-2xl text-primary')}</div><h3 class="text-xl font-bold text-primary mb-4">${group.title}</h3><ul class="space-y-3">${itemsHtml}</ul></li>`;
-  }).join('');
-}
-
-function renderCompetencies(content) {
-  return content.competencies.map((item) => `<li class="px-6 py-3 bg-white rounded-full text-primary font-semibold shadow-md hover:shadow-lg transition-shadow cursor-default border border-medium-gray">${item}</li>`).join('');
-}
-
 function renderExperienceSection(content) {
   return `<section id="experience" aria-labelledby="experience-heading" class="py-24 bg-white relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-light-bg to-white"></div>
@@ -258,7 +60,7 @@ function renderExperienceSection(content) {
             </div>
             <div class="relative">
                 <div class="hidden lg:block timeline-line"></div>
-                <ul id="experience-timeline" role="list" class="space-y-12">${renderExperienceTimeline(content)}</ul>
+                <ul id="experience-timeline" role="list" class="space-y-12"></ul>
             </div>
         </div>
     </section>`;
@@ -276,7 +78,7 @@ function renderAchievementsSection(content) {
                 <h2 id="achievements-heading" class="section-display text-4xl font-bold text-white mb-4">${content.staticText.achievementsHeading}</h2>
                 <p id="achievements-subtitle" class="text-lg text-white/70 max-w-2xl mx-auto">${content.staticText.achievementsSubtitle}</p>
             </div>
-            <ul id="achievements-grid" role="list" class="grid md:grid-cols-2 gap-8">${renderAchievements(content)}</ul>
+            <ul id="achievements-grid" role="list" class="grid md:grid-cols-2 gap-8"></ul>
         </div>
     </section>`;
 }
@@ -288,10 +90,10 @@ function renderSkillsSection(content) {
                 <h2 id="skills-heading" class="section-display text-4xl font-bold text-primary mb-4">${content.staticText.skillsHeading}</h2>
                 <p id="skills-subtitle" class="text-lg text-soft-text max-w-2xl mx-auto">${content.staticText.skillsSubtitle}</p>
             </div>
-            <ul id="skills-grid" role="list" class="grid md:grid-cols-3 gap-8">${renderSkills(content)}</ul>
+            <ul id="skills-grid" role="list" class="grid md:grid-cols-3 gap-8"></ul>
             <div class="mt-16" data-aos="fade-up">
                 <h3 id="competencies-heading" class="text-2xl font-bold text-primary text-center mb-8">${content.staticText.competenciesHeading}</h3>
-                <ul id="competencies-tags" role="list" class="flex flex-wrap justify-center gap-3">${renderCompetencies(content)}</ul>
+                <ul id="competencies-tags" role="list" class="flex flex-wrap justify-center gap-3"></ul>
             </div>
         </div>
     </section>`;
@@ -302,30 +104,17 @@ function setMeta(document, selector, value, attribute = 'content') {
   if (node) node.setAttribute(attribute, value);
 }
 
-function setText(document, id, value) {
+// Template slots are optional: a missing id leaves the page as it is.
+function withNode(document, id, apply) {
   const node = document.getElementById(id);
-  if (node) node.textContent = value;
+  if (node) apply(node);
 }
-
-function setHtml(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.innerHTML = value;
-}
-
-function setPlaceholder(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('placeholder', value);
-}
-
-function setHref(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('href', value);
-}
-
-function setAria(document, id, value) {
-  const node = document.getElementById(id);
-  if (node) node.setAttribute('aria-label', value);
-}
+const setText = (document, id, value) => withNode(document, id, (node) => { node.textContent = value; });
+const setHtml = (document, id, value) => withNode(document, id, (node) => { node.innerHTML = value; });
+const setAttribute = (name) => (document, id, value) => withNode(document, id, (node) => node.setAttribute(name, value));
+const setPlaceholder = setAttribute('placeholder');
+const setHref = setAttribute('href');
+const setAria = setAttribute('aria-label');
 
 // ---------------------------------------------------------------------------
 // Asset pipeline: one hashed JS bundle + one hashed CSS bundle (assets/dist)
@@ -363,10 +152,10 @@ function photoSet(prefix, ext) {
   return PHOTO_WIDTHS.map((w) => `${prefix}assets/img/photo-${w}.${ext} ${w}w`).join(', ');
 }
 
-function pictureMarkup(prefix, kind) {
+function pictureMarkup(prefix, kind, aboutAlt) {
   const hero = kind === 'hero';
   const sizes = hero ? '320px' : '(min-width: 1024px) 576px, calc(100vw - 2rem)';
-  const alt = hero ? 'Carlos Fernández San Millán' : 'About Carlos';
+  const alt = hero ? 'Carlos Fernández San Millán' : aboutAlt;
   const imgAttrs = hero
     ? 'fetchpriority="high" decoding="async" class="w-full h-full object-cover"'
     : 'loading="lazy" decoding="async" class="rounded-2xl shadow-2xl w-full object-cover object-top h-[500px]"';
@@ -424,9 +213,13 @@ function ensureMeta(document, attr, key, value) {
   node.setAttribute('content', value);
 }
 
-function injectPerformanceAndSecurity(document, prefix, bundles) {
+// Prerender the next page when the pointer rests on a link (Chromium; other browsers ignore it). The rules live in
+// assets/speculation-rules.json and travel inside each page, because GitHub Pages cannot send the header form.
+const SPECULATION_SCRIPT = `<script type="speculationrules">${JSON.stringify(JSON.parse(fs.readFileSync(path.join(rootDir, 'assets/speculation-rules.json'), 'utf8')))}</script>`;
+
+function injectPerformanceAndSecurity(document, prefix, bundles, content) {
   document.documentElement.setAttribute('data-prerendered', 'true');
-  addHead(document, `\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+  addHead(document, `\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n${SPECULATION_SCRIPT}`);
   ensureMeta(document, 'property', 'og:image:width', '1200');
   ensureMeta(document, 'property', 'og:image:height', '630');
   ensureMeta(document, 'property', 'og:image:type', 'image/jpeg');
@@ -442,7 +235,7 @@ function injectPerformanceAndSecurity(document, prefix, bundles) {
   ].join('\n'));
   document.body.insertAdjacentHTML('beforeend', `\n<script src="${prefix}${bundles.js}" defer></script>\n`);
   document.querySelectorAll('picture[data-photo]').forEach((node) => {
-    node.innerHTML = pictureMarkup(prefix, node.getAttribute('data-photo'));
+    node.innerHTML = pictureMarkup(prefix, node.getAttribute('data-photo'), content.staticText.ui.aboutPhotoAlt);
     node.removeAttribute('data-photo');
   });
 }
@@ -478,7 +271,6 @@ function build404(siteContent, bundles) {
 const htmlEscape = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function pageUrl(siteContent, route) { return `${siteContent.SITE_CONFIG.siteUrl}/${route}`; }
-function trustUrl(siteContent, lang) { return pageUrl(siteContent, TRUST[lang].path); }
 const LANG_NAMES = { en: 'English', es: 'Español', it: 'Italiano' };
 const link = (href, label) => `<a href="${href}">${htmlEscape(label)}</a>`;
 // Paragraph text with the two machine-readable references turned into links.
@@ -502,6 +294,7 @@ function renderDocPage(siteContent, bundles, { lang, route, title, description, 
 <html lang="${lang}"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
+${SPECULATION_SCRIPT}
 <title>${htmlEscape(fullTitle)}</title>
 <meta name="description" content="${htmlEscape(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -530,7 +323,7 @@ ${bodyHtml}
 
 const withSecurity = (siteContent, value) => JSON.parse(JSON.stringify(value).replace(/\{security\}/g, `security@${siteContent.SITE_CONFIG.siteHost}`));
 const homeOf = (lang) => (lang === 'en' ? '/' : `/${lang}/`);
-const langNavFor = (siteContent, registry) => Object.keys(registry).map((code) => ({ code, href: `/${registry[code].path}` }));
+const langNavFor = (registry) => Object.keys(registry).map((code) => ({ code, href: `/${registry[code].path}` }));
 const alternatesFor = (siteContent, registry) => [{ code: 'x-default', href: pageUrl(siteContent, registry.en.path) }, ...Object.keys(registry).map((code) => ({ code, href: pageUrl(siteContent, registry[code].path) }))];
 
 function buildTrustPage(siteContent, lang, bundles) {
@@ -550,7 +343,7 @@ ${sections}
   return renderDocPage(siteContent, bundles, {
     lang, route: text.path, title: text.title, description: text.description, bodyHtml: body,
     footerHtml: `<p>${htmlEscape(text.updated)}: ${built}</p>`, homeHref: homeOf(lang),
-    alternates: alternatesFor(siteContent, TRUST), langNav: langNavFor(siteContent, TRUST)
+    alternates: alternatesFor(siteContent, TRUST), langNav: langNavFor(TRUST)
   });
 }
 
@@ -570,7 +363,7 @@ ${sections}
   return renderDocPage(siteContent, bundles, {
     lang, route: text.path, title: text.title, description: text.description, bodyHtml: body,
     footerHtml: `<p>${htmlEscape(content.staticText.footerUpdated)} ${built}</p>`, homeHref: homeOf(lang),
-    alternates: alternatesFor(siteContent, STACK), langNav: langNavFor(siteContent, STACK)
+    alternates: alternatesFor(siteContent, STACK), langNav: langNavFor(STACK)
   });
 }
 
@@ -810,8 +603,6 @@ function populateDocument(document, siteContent, lang, bundles) {
     if (node) node.setAttribute('href', href);
   });
 
-  const structured = document.getElementById('structured-data');
-  if (structured) structured.textContent = JSON.stringify(buildStructuredData(siteContent, lang, content));
 
   setText(document, 'skip-link', content.staticText.ui.skipLink);
   setAria(document, 'navbar', content.staticText.ui.primaryNavLabel);
@@ -829,8 +620,6 @@ function populateDocument(document, siteContent, lang, bundles) {
   setAria(document, 'about-feature-list', content.staticText.ui.aboutFeaturesLabel);
   setHref(document, 'scroll-to-about-link', `${pathForLanguage(lang)}#about`);
 
-  setHtml(document, 'nav-links-desktop', `${renderNavLinks(siteContent, lang, content, false)}${renderLanguageLinks(siteContent, lang, false, content.staticText.ui.languageSwitcherLabel)}`);
-  setHtml(document, 'nav-links-mobile', `${renderNavLinks(siteContent, lang, content, true)}${renderLanguageLinks(siteContent, lang, true, content.staticText.ui.languageSwitcherLabel)}`);
 
   setText(document, 'availability-text', content.profile.availability);
   setText(document, 'hero-title', content.profile.title);
@@ -842,15 +631,12 @@ function populateDocument(document, siteContent, lang, bundles) {
   setHtml(document, 'hero-contact-button', `${iconMarkup('fa-envelope', 'mr-2')}${content.staticText.heroContactButton}`);
   setHref(document, 'hero-download-button', `${prefix}carlos-fernandez-san-millan-${lang}.pdf`);
   setHtml(document, 'hero-download-button', `${iconMarkup('fa-download', 'mr-2')}${content.staticText.heroDownloadButton}`);
-  setHtml(document, 'social-links-hero', renderSocialLinks(siteContent, content, true));
-  setHtml(document, 'hero-badge-list', renderHeroBadges(content));
 
   setText(document, 'about-years-value', content.profile.yearsExperience);
   setText(document, 'about-years-label', content.staticText.aboutYearsLabel);
   setHtml(document, 'about-heading', content.staticText.aboutHeading);
   setText(document, 'about-summary-1', content.profile.aboutSummary1);
   setText(document, 'about-summary-2', content.profile.aboutSummary2);
-  setHtml(document, 'about-feature-list', renderAboutFeatures(content));
   setHref(document, 'about-download-button', `${prefix}carlos-fernandez-san-millan-${lang}.pdf`);
   setHtml(document, 'about-download-button', `${iconMarkup('fa-download', 'mr-2')}${content.staticText.aboutDownloadButton}`);
 
@@ -866,7 +652,6 @@ function populateDocument(document, siteContent, lang, bundles) {
   setText(document, 'contact-method-location-label', content.staticText.contactLocationLabel);
   setText(document, 'contact-method-location-value', content.profile.location);
   setText(document, 'contact-social-label', content.staticText.contactSocialLabel);
-  setHtml(document, 'social-links-contact', renderSocialLinks(siteContent, content, false));
 
   setText(document, 'contact-form-heading', content.staticText.contactFormHeading);
   setText(document, 'contact-form-name-label', content.staticText.contactNameLabel);
@@ -894,7 +679,7 @@ function populateDocument(document, siteContent, lang, bundles) {
   setText(document, 'current-date', currentDate);
   setHtml(document, 'footer-copyright', `&copy; <span id="current-year">${currentYear}</span> ${content.staticText.footerCopyright}`);
 
-  injectPerformanceAndSecurity(document, prefix, bundles);
+  injectPerformanceAndSecurity(document, prefix, bundles, content);
 }
 
 function buildPage(siteContent, lang, bundles) {
@@ -906,21 +691,12 @@ function buildPage(siteContent, lang, bundles) {
   // Single source of truth for page content: run the SAME renderer the browser used to run
   // (assets/js/site-render.js) at build time, so pre-rendered HTML is identical to what visitors
   // always saw, and the browser no longer has to re-render on load.
+  dom.window.__SITE_BUILD_DATE = BUILD_DATE.toISOString();
   ['site-content', 'site-utils', 'site-icons', 'site-dom', 'site-render'].forEach((name) => {
     dom.window.eval(fs.readFileSync(path.join(rootDir, 'assets/js', `${name}.js`), 'utf8'));
   });
   dom.window.__SITE_RENDER.setCurrentLanguage(lang);
   dom.window.__SITE_RENDER.renderAll();
-
-  // The browser-side renderer writes bare CV file names, which 404 on /es/ and /it/ (a bug that
-  // existed in production). Re-apply the correct, language-prefixed paths.
-  ['hero-download-button', 'about-download-button'].forEach((id) => {
-    setHref(dom.window.document, id, `${relativePrefix(lang)}carlos-fernandez-san-millan-${lang}.pdf`);
-  });
-
-  const footer = footerDate(siteContent.I18N[lang]);
-  setText(dom.window.document, 'current-date', footer.date);
-  setText(dom.window.document, 'current-year', footer.year);
 
   // Convert legacy <i class="fas ..."> icons to inline SVG now, so the browser never has to.
   dom.window.__SITE_ICONS.upgradeLegacyIcons();

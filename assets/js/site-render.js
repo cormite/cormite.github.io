@@ -13,7 +13,7 @@
 
   const HERO_BADGE_LAYOUT = Object.freeze([
     Object.freeze({ key: 'actingCio', icon: 'fa-shield-alt', iconClass: 'text-accent', itemClass: 'hero-badge absolute -top-2 -left-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '0s' }),
-    Object.freeze({ key: 'headOfIt', icon: 'fa-award', iconClass: 'text-accent', itemClass: 'hero-badge absolute -top-2 -right-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '0.5s' }),
+    Object.freeze({ key: 'headOfIct', icon: 'fa-award', iconClass: 'text-accent', itemClass: 'hero-badge absolute -top-2 -right-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '0.5s' }),
     Object.freeze({ key: 'certifications', icon: 'fa-crown', iconClass: 'text-accent', itemClass: 'hero-badge absolute top-24 -left-20 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '1s' }),
     Object.freeze({ key: 'continuity', icon: 'fa-cloud', iconClass: 'text-accent', itemClass: 'hero-badge absolute top-24 -right-20 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '1.5s' }),
     Object.freeze({ key: 'infrastructure', icon: 'fa-server', iconClass: 'text-accent', itemClass: 'hero-badge absolute bottom-20 -left-16 bg-white rounded-full px-4 py-2 shadow-lg animate-float', textClass: 'text-sm font-bold text-primary', delay: '2s' }),
@@ -37,7 +37,13 @@
   }
 
   let currentLanguage = DEFAULT_LANG;
-  let closeMobileMenuRef = null;
+
+  // One build date for every stamp on a page (JSON-LD, footer). The build sets it; a missing value is a build error.
+  function buildDate() {
+    const iso = global.__SITE_BUILD_DATE;
+    if (!iso) throw new Error('__SITE_BUILD_DATE is not set: pages are rendered by scripts/build-static-pages.mjs');
+    return new Date(iso);
+  }
 
   function getCurrentLanguage() {
     return currentLanguage;
@@ -47,18 +53,10 @@
     currentLanguage = lang;
   }
 
-  function registerMobileMenuCloser(callback) {
-    closeMobileMenuRef = callback;
-  }
-
-  function closeMobileMenuIfOpen() {
-    if (typeof closeMobileMenuRef === 'function') {
-      closeMobileMenuRef(false);
-    }
-  }
-
-  function getSelectedCvFile() {
-    return CV_FILES[currentLanguage] || CV_FILES[DEFAULT_LANG];
+  // Pages live at / and /<lang>/, so a language page reaches the root files one level up.
+  function getCvHref() {
+    const prefix = currentLanguage === DEFAULT_LANG ? '' : '../';
+    return prefix + (CV_FILES[currentLanguage] || CV_FILES[DEFAULT_LANG]);
   }
 
   function getCurrentBadgeLabel(content) {
@@ -70,7 +68,10 @@
     return `/${lang}/`;
   }
 
+  // A pre-rendered page already is one language: <html lang> decides, never the URL.
   function detectLanguage() {
+    const root = global.document && global.document.documentElement;
+    if (root && root.getAttribute('data-prerendered') === 'true' && LANGS.includes(root.lang)) return root.lang;
     const url = new URL(global.location.href);
     const pathMatch = url.pathname.match(/^\/(es|it)(?:\/|$)/i);
     if (pathMatch) return pathMatch[1].toLowerCase();
@@ -145,7 +146,7 @@ function buildStructuredData(content) {
   const knowsLanguage = LANGS.map((lang) => I18N[lang]?.locale || lang);
   const knowsAbout = collectKnowsAbout(content);
   const languageUrl = getLanguageUrl(currentLanguage);
-  const nowIso = new Date().toISOString();
+  const nowIso = buildDate().toISOString();
   const personId = `${SITE_CONFIG.siteUrl}/#person`;
   const websiteId = `${SITE_CONFIG.siteUrl}/#website`;
   const profileId = `${languageUrl}#profile`;
@@ -274,24 +275,13 @@ function applyDocumentMetadata(content) {
     container.appendChild(wrapper);
   }
 
-  function bindLanguageSwitchers() {
-    document.querySelectorAll('.lang-btn').forEach((link) => {
-      link.addEventListener('click', () => {
-        const lang = link.getAttribute('data-lang');
-        if (!lang || !LANGS.includes(lang)) return;
-
-        closeMobileMenuIfOpen();
-      });
-    });
-  }
-
   function renderNavigationLinks(content) {
     const desktopContainer = byId('nav-links-desktop');
     const mobileContainer = byId('nav-links-mobile');
 
     const renderLinks = (mobile) => NAV_ITEMS.map((item) => {
       const text = content.nav[item.key];
-      const className = item.primary
+      const className = item.cta
         ? (mobile ? CLASSNAMES.mobileNavCta : CLASSNAMES.desktopNavCta)
         : (mobile ? CLASSNAMES.mobileNavItem : CLASSNAMES.desktopNavItem);
       return `<a href="${item.href}" class="${className}">${text}</a>`;
@@ -306,8 +296,6 @@ function applyDocumentMetadata(content) {
       mobileContainer.innerHTML = renderLinks(true);
       renderLanguageSwitcher(mobileContainer, true, content);
     }
-
-    bindLanguageSwitchers();
   }
 
   function renderSocialLinks(content) {
@@ -398,7 +386,7 @@ function applyDocumentMetadata(content) {
   function renderStaticText(content) {
     const text = content.staticText;
     const ui = text.ui;
-    const selectedCvFile = getSelectedCvFile();
+    const selectedCvFile = getCvHref();
 
     setText('skip-link', ui.skipLink);
     setAttr('navbar', 'aria-label', ui.primaryNavLabel);
@@ -468,12 +456,10 @@ function applyDocumentMetadata(content) {
       const currentBadge = item.current ? getCurrentBadgeLabel(content) : '';
 
       const headerBlock = [
-        '<div class="lg:text-right lg:pr-12 mb-4 lg:mb-0">',
         item.current ? `<div class="inline-block bg-accent text-white px-4 py-1 rounded-full text-sm font-semibold mb-2">${currentBadge}</div>` : '',
         `<h3 class="text-2xl font-bold text-primary">${item.role}</h3>`,
         `<p class="${item.current ? 'text-accent' : 'text-secondary'} font-semibold">${item.org}</p>`,
-        `<p class="text-soft-text text-sm">${item.period}</p>`,
-        '</div>'
+        `<p class="text-soft-text text-sm">${item.period}</p>`
       ].join('');
 
       const contentBlock = item.bullets
@@ -494,6 +480,18 @@ function applyDocumentMetadata(content) {
     }).join('');
   }
 
+  // The headline figures of an impact card. Each one is also stated in the card's sentence (tests hold this), and it
+  // counts up from zero when it scrolls into view (site-effects.js, data-count).
+  function renderImpactMetrics(metrics) {
+    if (!metrics || !metrics.length) return '';
+    return '<div class="impact-metrics flex flex-wrap gap-x-10 gap-y-4 mb-6">' + metrics.map((m) => (
+      '<div class="impact-metric">' +
+      `<span class="impact-value block font-display text-5xl font-bold text-accent leading-none" data-count="${m.value}">${m.value}</span>` +
+      `<span class="impact-label block mt-2 text-sm text-white/70">${m.label}</span>` +
+      '</div>'
+    )).join('') + '</div>';
+  }
+
   function renderAchievements(content) {
     const container = byId('achievements-grid');
     if (!container) return;
@@ -502,12 +500,14 @@ function applyDocumentMetadata(content) {
       const iconName = item.iconClass.split(/\s+/).find((token) => token.startsWith('fa-'));
       const delayAttr = item.delay ? ` data-aos-delay="${item.delay}"` : '';
       return (
-        `<li class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover-card group" data-aos="fade-up"${delayAttr}>` +
+        `<li class="flex flex-col bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover-card group" data-aos="fade-up"${delayAttr}>` +
         '<div class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-6 group-hover:bg-accent transition-colors">' +
         renderIconSvg(iconName, 'text-2xl text-accent group-hover:text-white transition-colors', true) +
         '</div>' +
+        renderImpactMetrics(item.metrics) +
         `<h3 class="text-xl font-bold text-white mb-3">${item.title}</h3>` +
-        `<p class="text-white/70 leading-relaxed">${item.descriptionHtml}</p>` +
+        `<p class="text-white/70 leading-relaxed mb-6">${item.descriptionHtml}</p>` +
+        `<p class="impact-scope mt-auto pt-4 border-t border-white/10 text-xs font-semibold uppercase tracking-widest text-white/70">${content.staticText.ui.impactScope}</p>` +
         '</li>'
       );
     }).join('');
@@ -552,9 +552,9 @@ function applyDocumentMetadata(content) {
     const yearNode = byId('current-year');
     if (!dateNode || !yearNode) return;
 
-    const now = new Date();
-    dateNode.textContent = now.toLocaleDateString(locale || 'en-US', { month: 'short', year: 'numeric' });
-    yearNode.textContent = String(now.getFullYear());
+    const built = buildDate();
+    dateNode.textContent = built.toLocaleDateString(locale || 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    yearNode.textContent = String(built.getUTCFullYear());
   }
 
   function renderAll() {
@@ -579,8 +579,6 @@ function applyDocumentMetadata(content) {
     detectLanguage,
     getCurrentLanguage,
     setCurrentLanguage,
-    registerMobileMenuCloser,
-    renderAll,
-    getSelectedCvFile
+    renderAll
   });
 }(globalThis));

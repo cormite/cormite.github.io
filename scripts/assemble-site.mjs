@@ -26,7 +26,7 @@ if (out === root || root.startsWith(out + path.sep) || out === path.parse(out).r
 const ALLOW = [
   'index.html', '404.html', 'es', 'it', 'trust', 'stack', 'changelog',
   'assets/dist', 'assets/fonts', 'assets/img', 'assets/og', 'assets/icons', 'site.webmanifest',
-  'photo.jpg', 'favicon.ico', 'robots.txt', 'assets/speculation-rules.json',
+  'photo.jpg', 'favicon.ico', 'robots.txt',
   'carlos-fernandez-san-millan-en.pdf', 'carlos-fernandez-san-millan-es.pdf', 'carlos-fernandez-san-millan-it.pdf',
   'carlos-fernandez-san-millan-en.vcf', 'carlos-fernandez-san-millan-es.vcf', 'carlos-fernandez-san-millan-it.vcf'
 ];

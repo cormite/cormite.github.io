@@ -30,7 +30,7 @@ jobs:
           D=$(grep -o '"dateModified":"[^"]*"' index.html | head -1 | cut -d'"' -f4)
           SOURCE_DATE="$D" npm run build
           git add -A
-          git diff --cached --exit-code --ignore-matching-lines='id="structured-data"' -- . ':!package-lock.json' \
+          git diff --cached --exit-code -- . ':!package-lock.json' \
             || { echo "::error::Committed build output is stale. Run 'npm run build' and commit the result."; exit 1; }
       - name: Assemble staging and production layouts (checks every referenced file exists)
         run: |

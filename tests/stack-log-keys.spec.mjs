@@ -7,7 +7,7 @@ const STACK = [['/stack/', 'en', 'How this site is built'], ['/es/stack/', 'es',
 for (const [url, lang, title] of STACK) {
   test(`${url} is a complete, script-free decision record in ${lang}`, async ({ page, request }) => {
     const html = await (await request.get(url)).text();
-    expect(html).not.toMatch(/<script/i);
+    expect(html.replace(/<script type="speculationrules">[^<]*<\/script>/g, ''), 'no executable script').not.toMatch(/<script/i);
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     expect(await page.locator('h2').count()).toBe(9); // the request path plus eight decisions

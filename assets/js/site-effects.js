@@ -131,7 +131,8 @@
   /* ---------- Count-up impact numbers ---------- */
   function setupCounters() {
     const targets = ['hero-budget', 'hero-team-size', 'about-years-value']
-      .map((id) => doc.getElementById(id)).filter(Boolean);
+      .map((id) => doc.getElementById(id)).filter(Boolean)
+      .concat(Array.from(doc.querySelectorAll('[data-count]')));
     if (!targets.length) return;
 
     const prepared = targets.map((el) => {

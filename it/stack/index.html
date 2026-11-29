@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[rel~=nofollow], [download]"}}]},"eagerness":"moderate"}]}</script>
 <title>Come è costruito questo sito | Carlos Fernández San Millán</title>
 <meta name="description" content="Le decisioni dietro questo sito: che cosa è stato scelto, perché e quanto costa ogni scelta.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -18,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/dist/site.d48cc2021e.css">
+<link rel="stylesheet" href="/assets/dist/site.34221efd75.css">
 </head>
 <body class="doc-body">
 <a class="skip-link" href="#main-content">Vai al contenuto principale</a>
@@ -27,16 +28,16 @@
 <h1 class="display-font">Come è costruito questo sito</h1>
 <p class="doc-intro">Ogni sezione è una decisione: di che cosa avevo bisogno, che cosa ho scelto e quanto costa quella scelta. I costi contano più delle scelte.</p>
 <section class="doc-section" aria-labelledby="doc-flow"><h2 id="doc-flow">Che cosa succede quando apri una pagina</h2>
-<ol class="doc-flow"><li>Il tuo browser interroga la sede Cloudflare più vicina. Mentre prepara la risposta, gli indica già quali file richiedere per primi (un suggerimento anticipato).</li><li>La pagina arriva come HTML già pronto, con le intestazioni di sicurezza. Dietro non c’è alcun server applicativo.</li><li>Il foglio di stile, lo script e i font arrivano dallo stesso posto. I loro nomi portano un’impronta del contenuto, quindi il browser può conservarli per un anno.</li><li>Nei browser che lo supportano, appoggiare il puntatore su un link prepara in background la pagina successiva, che si apre all’istante.</li></ol></section>
+<ol class="doc-flow"><li>Il tuo browser cerca l’indirizzo (firmato con DNSSEC) e chiede la pagina al server GitHub Pages più vicino.</li><li>La pagina arriva come HTML già pronto, con la sua policy di sicurezza all’interno. Dietro non c’è alcun server applicativo.</li><li>Il foglio di stile, lo script e i font arrivano dallo stesso posto. I loro nomi portano un’impronta del contenuto, quindi un file modificato riceve sempre un nome nuovo e non viene mai servito vecchio.</li><li>Nei browser che lo supportano, appoggiare il puntatore su un link prepara in background la pagina successiva, che si apre all’istante.</li></ol></section>
 <section class="doc-section" aria-labelledby="doc-s0"><h2 id="doc-s0">Nessun framework</h2>
 <p>Una pagina su una sola persona deve aprirsi subito, anche con una connessione scarsa. Per questo il sito è HTML semplice, un foglio di stile e uno script che resta sotto i 30 KB compressi, e le pagine sono costruite in anticipo: lo stesso codice che disegnerebbe la pagina nel tuo browser la disegna in fase di compilazione, e tu ricevi HTML già pronto.</p>
 <p>Il costo è un piccolo script di compilazione che mantengo io, invece di appoggiarmi alle convenzioni di un framework.</p></section>
 <section class="doc-section" aria-labelledby="doc-s1"><h2 id="doc-s1">File statici e nessun codice sul server</h2>
 <p>Senza database né server applicativo non c’è nulla da aggiornare lungo il percorso della richiesta. Il modulo di contatto apre il tuo programma di posta con una bozza preparata, invece di inviare i dati a un servizio che dovrei difendere.</p>
 <p>Il costo è che il sito non può conservare nulla per me, come i messaggi.</p></section>
-<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">Cloudflare per la produzione, con un ripiego</h2>
-<p>Cloudflare Pages mi permette di inviare intestazioni di sicurezza vere e di tenere per un anno i file con impronta; l’hosting statico gratuito da cui sono partito non può impostare intestazioni.</p>
-<p>Il costo è un fornitore in più e un segreto da proteggere. Il vecchio hosting resta pronto come ripiego, quindi tornare indietro richiede pochi minuti.</p></section>
+<section class="doc-section" aria-labelledby="doc-s2"><h2 id="doc-s2">GitHub Pages per la produzione, Cloudflare per il DNS</h2>
+<p>Cloudflare Pages può inviare intestazioni di sicurezza vere, ma i suoi indirizzi condivisi vengono bloccati in Spagna durante le partite di calcio per ordine di un tribunale, spesso per ore. Dal 29 settembre 2026 i due indirizzi usati da questo sito sono stati bloccati in dodici o più giornate; GitHub Pages, che fornisce al browser quattro indirizzi, ne ha perso uno una sola volta, per dodici minuti. Per questo GitHub Pages serve il sito, Cloudflare gestisce il DNS con DNSSEC e la copia su Cloudflare resta pronta come ripiego.</p>
+<p>Il costo: GitHub Pages non può inviare intestazioni di risposta, quindi la policy di sicurezza è dentro ogni pagina e i file restano in cache dieci minuti invece di un anno.</p></section>
 <section class="doc-section" aria-labelledby="doc-s3"><h2 id="doc-s3">Una Content Security Policy rigorosa</h2>
 <p>Gli script possono arrivare solo da questo sito, più gli analytics di Google quando accetti. Questo esclude intere categorie di attacco.</p>
 <p>Il costo è che scorciatoie comode come gli script inline non sono permesse, quindi ogni comportamento sta in un file che la policy può nominare.</p></section>

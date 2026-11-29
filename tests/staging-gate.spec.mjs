@@ -3,7 +3,9 @@ import fs from 'node:fs';
 
 // functions/_middleware.js is an ES module for Cloudflare, but this repo's package type is commonjs,
 // so load its source as a data: module instead of importing the path.
-const source = fs.readFileSync(new URL('../functions/_middleware.js', import.meta.url), 'utf8');
+// Read from the working directory (the project root), not relative to this file: a mutation-testing worker links this
+// folder back to the repository, and the file under test must be the worker's copy.
+const source = fs.readFileSync('functions/_middleware.js', 'utf8');
 const { onRequest } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 const call = (headers = {}, env = { STAGING_PASSWORD: 'correct horse battery staple' }) =>

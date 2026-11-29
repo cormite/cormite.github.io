@@ -25,4 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Check the live site, redirects, certificate, e-mail routing and security.txt
+        env:
+          # The host decides which security checks apply (verify-live.mjs): github-pages unless set otherwise.
+          PRODUCTION_TARGET: ${{ vars.PRODUCTION_TARGET || 'github-pages' }}
         run: node scripts/uptime-check.mjs

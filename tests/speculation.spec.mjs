@@ -23,12 +23,12 @@ const parse = (text) => {
   return rules;
 };
 
-test('production headers: speculation rules and Early Hints on every page, served with the right type', () => {
+test('production headers: Early Hints on every home page; speculation rules are in the pages, not a header or a file', () => {
   const out = assemble();
   try {
     const rules = parse(fs.readFileSync(path.join(out, '_headers'), 'utf8'));
     for (const page of ['/', '/es/', '/it/']) {
-      expect(rules[page]['Speculation-Rules'], page).toBe('"/assets/speculation-rules.json"');
+      expect(rules[page]['Speculation-Rules'], page).toBeUndefined();
       const link = rules[page].Link;
       expect(link, page).toMatch(/rel=preload; as=style/);
       expect(link, page).toMatch(/rel=preload; as=script/);
@@ -36,32 +36,33 @@ test('production headers: speculation rules and Early Hints on every page, serve
       // Every preloaded file exists in the published output (a stale hash would be a 404 on every visit).
       for (const href of [...link.matchAll(/<([^>]+)>/g)].map((m) => m[1])) expect(fs.existsSync(path.join(out, href)), href).toBe(true);
     }
-    expect(rules['/assets/speculation-rules.json']['Content-Type']).toBe('application/speculationrules+json');
-    const spec = JSON.parse(fs.readFileSync(path.join(out, 'assets/speculation-rules.json'), 'utf8'));
-    expect(spec.prerender[0].eagerness).toBe('moderate'); // on hover, not on page load: nothing is fetched unseen
-    expect(JSON.stringify(spec)).toContain('/assets/*'); // never prerender files
+    expect(fs.existsSync(path.join(out, 'assets/speculation-rules.json'))).toBe(false);
+    for (const page of ['index.html', 'es/index.html', 'trust/index.html', 'changelog/index.html']) {
+      const html = fs.readFileSync(path.join(out, page), 'utf8');
+      const inline = (html.match(/<script type="speculationrules">([^<]+)<\/script>/) || [])[1];
+      expect(inline, page).toBeTruthy();
+      const spec = JSON.parse(inline);
+      expect(spec.prerender[0].eagerness, page).toBe('moderate'); // on hover, not on page load: nothing is fetched unseen
+      expect(JSON.stringify(spec), page).toContain('/assets/*'); // never prerender files
+    }
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 
-test('Chromium accepts the rules from the header and finds pages to prerender', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'speculation rules are Chromium-only');
-  // Playwright attaches DevTools, and Chromium then refuses to actually prerender ("PrerenderingDisabledByDevTools"),
-  // so activation cannot be tested here. What can be proven: the browser parsed the rule set delivered by the header
-  // without an error and turned it into candidate pages (the internal links).
-  const rulesFile = fs.readFileSync('assets/speculation-rules.json', 'utf8');
-  await page.route('**/assets/speculation-rules.json', (route) => route.fulfill({ status: 200, contentType: 'application/speculationrules+json', body: rulesFile }));
-  await page.route(/\/(es\/|it\/)?$/, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, headers: { ...response.headers(), 'speculation-rules': '"/assets/speculation-rules.json"' } });
+// GitHub Pages cannot send headers, so the rules travel inside each page; the CSP allows exactly that and nothing more.
+for (const pagePath of ['/', '/es/', '/trust/', '/changelog/']) {
+  test(`without any header, Chromium finds the in-page rules and prerender candidates on ${pagePath}`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'speculation rules are Chromium-only');
+    const violations = [];
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
+    const cdp = await page.context().newCDPSession(page);
+    const ruleSets = []; const sources = [];
+    cdp.on('Preload.ruleSetUpdated', (e) => ruleSets.push(e.ruleSet));
+    cdp.on('Preload.preloadingAttemptSourcesUpdated', (e) => sources.push(...e.preloadingAttemptSources));
+    await cdp.send('Preload.enable');
+    await page.goto(pagePath);
+    await expect.poll(() => ruleSets.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    expect(ruleSets.every((r) => !r.errorType), JSON.stringify(ruleSets.map((r) => r.errorMessage))).toBe(true);
+    await expect.poll(() => sources.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    expect(violations).toEqual([]);
   });
-  const cdp = await page.context().newCDPSession(page);
-  const ruleSets = []; const sources = [];
-  cdp.on('Preload.ruleSetUpdated', (e) => ruleSets.push(e.ruleSet));
-  cdp.on('Preload.preloadingAttemptSourcesUpdated', (e) => sources.push(...e.preloadingAttemptSources));
-  await cdp.send('Preload.enable');
-  await page.goto('/');
-  await expect.poll(() => ruleSets.length, { timeout: 10_000 }).toBeGreaterThan(0);
-  expect(ruleSets.every((r) => !r.errorType), JSON.stringify(ruleSets.map((r) => r.errorMessage))).toBe(true);
-  await expect.poll(() => sources.length, { timeout: 10_000 }).toBeGreaterThan(0);
-  expect(sources.map((s) => `${s.key.action}`).every((a) => /prerender/i.test(a)), JSON.stringify(sources[0])).toBe(true);
-});
+}

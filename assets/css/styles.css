@@ -332,6 +332,14 @@ html {
   padding: 1rem 2rem;
 }
 
+/* On a phone both hero buttons fit on one line, above the consent strip. */
+@media (max-width: 640px) {
+  .cta-button {
+    padding: 0.85rem 1.2rem;
+    font-size: 0.95rem;
+  }
+}
+
 .cta-button-primary {
   background: var(--color-accent);
   color: var(--color-white);
@@ -634,6 +642,35 @@ html {
 .consent-actions {
   display: flex;
   gap: 0.6rem;
+}
+
+/* On a phone the banner is a slim strip at the very bottom, so the hero's two buttons stay visible before a choice. */
+@media (max-width: 640px) {
+  .consent-banner {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+    gap: 0.5rem 0.75rem;
+    border-width: 1px 0 0;
+    border-radius: 0.9rem 0.9rem 0 0;
+  }
+
+  .consent-banner p {
+    flex-basis: 100%;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .consent-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .consent-btn {
+    padding: 0.45rem 0.95rem;
+    font-size: 0.85rem;
+  }
 }
 
 .consent-btn {
