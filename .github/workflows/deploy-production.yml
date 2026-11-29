@@ -116,6 +116,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # Without this the action drops every dot-folder, and /.well-known/security.txt would be a 404.
+          include-hidden-files: 'true'
       - id: deployment
         uses: actions/deploy-pages@v5
       - uses: actions/setup-node@v7

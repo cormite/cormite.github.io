@@ -78,3 +78,17 @@ for (const [name, weaken] of Object.entries(WEAKENED)) {
     } finally { fs.rmSync(parent, { recursive: true, force: true }); }
   });
 }
+
+// actions/upload-pages-artifact leaves out every file or folder whose name starts with a dot unless told otherwise, and
+// the site publishes /.well-known/security.txt. On 2026-11-29 the first GitHub Pages deploy served it as 404.
+test('the GitHub Pages upload keeps the dot-folders the assembled site contains', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-upload-'));
+  try {
+    const out = path.join(parent, 'site');
+    expect(spawnSync(process.execPath, ['scripts/assemble-site.mjs', '--out', out], { encoding: 'utf8' }).status).toBe(0);
+    expect(fs.readdirSync(out).filter((n) => n.startsWith('.'))).toContain('.well-known');
+    const workflow = fs.readFileSync('.github/workflows/deploy-production.yml', 'utf8');
+    const upload = workflow.match(/uses: actions\/upload-pages-artifact@[^\n]*\n(?:[ \t]+(?:#.*|with:|[\w-]+:.*)\n)*/)[0];
+    expect(upload).toMatch(/include-hidden-files:\s*'?true'?/);
+  } finally { fs.rmSync(parent, { recursive: true, force: true }); }
+});
