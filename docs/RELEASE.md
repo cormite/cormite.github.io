@@ -108,9 +108,13 @@ DNSSEC on, mail through Cloudflare Email Routing (MX route1-3, SPF, DMARC `p=rej
    Cloudflare site and may fail, which is expected here. *Check that GitHub already serves the new build* (each line
    should print `200 1`):
    `for ip in 108 109 110 111; do curl -s -H 'Host: carlosfernandezsanmillan.com' http://185.199.$ip.153/ -o /tmp/gh.html -w '%{http_code} '; grep -c inline-speculation-rules /tmp/gh.html; done`
-4. Cloudflare -> `carlosfernandezsanmillan.com` -> DNS -> Records -> Import and Export -> **Export** (rollback copy). Then
-   Workers & Pages -> `cormite-production` -> Custom domains: remove the apex and `www`. Then DNS -> add, all **DNS only
-   (grey cloud)**, TTL Auto: `A @` 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; `AAAA @`
+4. Open the DNS page directly,
+   `https://dash.cloudflare.com/?to=/:account/carlosfernandezsanmillan.com/dns/records`, and click **Export** (the
+   button between Import and Add record; it downloads `carlosfernandezsanmillan.com.txt`, the rollback copy). Then open
+   `https://dash.cloudflare.com/?to=/:account/pages/view/cormite-production/domains` (tab **Custom domains**). For the
+   apex and for `www`: the `...` button at the end of the row -> **Remove domain** -> **Remove domain**. Cloudflare then
+   deletes the matching CNAME record itself. Leave `www.cormite.com` attached, because it's the legacy domain. Back
+   on the DNS page, **Add record** nine times, every one with Proxy status switched off (**DNS only**) and TTL Auto: `A @` 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; `AAAA @`
    2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153; `CNAME www` ->
    `cormite.github.io`. Leave MX, SPF, DMARC and the TXT records as they are, and leave DNSSEC on. Redirect rules for this
    zone stop applying to grey-cloud records; GitHub redirects `www` to the apex itself, keeping path and query.
@@ -127,8 +131,10 @@ DNSSEC on, mail through Cloudflare Email Routing (MX route1-3, SPF, DMARC `p=rej
    EN/ES/IT pages, CV download and Trust page open in a private window on a phone and a computer.
 The legacy `cormite.com` zone keeps its Cloudflare redirect; only that redirect is exposed to match-time blocks.
 
-**Rollback (about 5 minutes):** Cloudflare -> Workers & Pages -> `cormite-production` -> Custom domains -> add the apex and
-`www` again (Cloudflare recreates proxied records); set `PRODUCTION_TARGET` = `cloudflare`; re-run Deploy production.
+**Done 2026-11-30.** Steps 1-6 completed; Let's Encrypt issued the certificate within minutes and Enforce HTTPS is on.
+
+**Rollback (about 5 minutes):** delete the nine GitHub records on the DNS page, then on the `cormite-production`
+**Custom domains** tab use **Set up a custom domain** to add the apex and `www` again (Cloudflare recreates proxied records); set `PRODUCTION_TARGET` = `cloudflare`; re-run Deploy production.
 
 ## Production on Cloudflare Pages (real security headers) - LIVE 2026-11-05, standby after the GitHub Pages cutover
 GitHub Pages cannot send HTTP response headers, so the live site has no HSTS, clickjacking protection, Referrer/Permissions

@@ -19,8 +19,10 @@ function githubPagesLike(dir, rewriteHtml = (html) => html) {
   });
 }
 
-const runVerify = (url, target) => new Promise((resolve) => {
-  const child = spawn(process.execPath, ['scripts/verify-live.mjs', url, '--target', target], { encoding: 'utf8' });
+// target null = no --target flag, so the host comes from PRODUCTION_TARGET, as the Uptime workflow calls it.
+const runVerify = (url, target, env = {}) => new Promise((resolve) => {
+  const args = target ? ['scripts/verify-live.mjs', url, '--target', target] : ['scripts/verify-live.mjs', url];
+  const child = spawn(process.execPath, args, { encoding: 'utf8', env: { ...process.env, ...env } });
   let out = '';
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
@@ -42,6 +44,11 @@ test('verify-live passes a GitHub Pages deployment on what it can check, and fai
       const asCloudflare = await runVerify(url, 'cloudflare');
       expect(asCloudflare.code).toBe(1);
       expect(asCloudflare.out).toMatch(/missing response header/);
+      // Without --target the URL is still the first argument and the host comes from the environment.
+      const fromEnv = await runVerify(url, null, { PRODUCTION_TARGET: 'github-pages' });
+      expect(fromEnv.code, fromEnv.out).toBe(0);
+      const fromEnvCloudflare = await runVerify(url, null, { PRODUCTION_TARGET: 'cloudflare' });
+      expect(fromEnvCloudflare.out).toMatch(/missing response header/);
     } finally {
       server.close();
     }

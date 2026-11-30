@@ -9,7 +9,8 @@ import { REQUIRED_RESPONSE_HEADERS } from './security-headers.mjs';
 const args = process.argv.slice(2);
 const targetAt = args.indexOf('--target');
 const target = (targetAt >= 0 ? args[targetAt + 1] : process.env.PRODUCTION_TARGET) || 'github-pages';
-const base = (args.find((a, i) => !a.startsWith('--') && i !== targetAt + 1) || '').replace(/\/$/, '');
+// The URL is the first argument that is neither a flag nor the value after --target (there is none when it is absent).
+const base = (args.find((a, i) => !a.startsWith('--') && (targetAt < 0 || i !== targetAt + 1)) || '').replace(/\/$/, '');
 // Plain http only for a stand-in server on this machine (tests); anything public must be https.
 if (!/^https:\/\//.test(base) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base)) {
   console.error('Usage: node scripts/verify-live.mjs https://<host> [--target github-pages|cloudflare]');
